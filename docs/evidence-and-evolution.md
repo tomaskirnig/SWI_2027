@@ -498,3 +498,88 @@ Relevantní výřez z logu aplikace při výpadku.
 ```
 
 Pro diagnostiku mají hodnotu technické chyby a start služby. Z logu výpadku šlo určit čas, operaci, typ chyby a odpověď aplikace. Přetrvání rezervací, nepřítomnost vedlejšího zápisu při výpadku a úspěch další operace doložilo až HTTP ověření se samostatným čtením PostgreSQL.
+
+## C11 — Plán validace Křečkomatu
+
+**Stav plánování** 25. 11. 2026. Metody A–D jsou připravené pro výběr v C12. Termín, účastníci, provedení a skutečná zjištění se zaznamenají po výběru metody.
+
+### Společný základ
+
+| Položka | Plán |
+|---|---|
+| Produkt a verze | [Křečkomat](https://github.com/tomaskirnig/SWI_2027), produktová baseline `5efd96fbd9ca0664b226aa32ca4d1d520d6bd563` z větve `dodelani_C07-C10`. Skutečný commit spuštěný v C12 zaznamenat do protokolu. |
+| Uživatel a hlavní cíl | Student potřebuje zajistit konkrétní návštěvu křečka v antistresovém programu a poznat, zda s návštěvou může počítat. Správce rozhoduje o žádostech pro křečka s dohledem. |
+| Rozhraní a spuštění | Webové UI na lokálním serveru, běžné popisky a nápověda v aplikaci. Organizátor použije [README](../README.md), připraví izolovanou PostgreSQL, spustí `npm ci`, `npm run build` a `npm start` z kořene projektu. Otevře `http://localhost:3000` nebo nakonfigurovaný port. |
+| Role a přístupy | V UI použít testovací profil Jana (`student_jana`), pro pilot navíc režim Správce v samostatném okně. Student z jiného týmu zastupuje prvního návštěvníka, druhý účastník může zastoupit správce. Stejný člověk nesmí před pozorovanou úlohou vidět interní postup. |
+| Prostředí a reset | Čerstvá databáze určená výhradně pro C11/C12. `T` je den sezení v `Europe/Prague`. Organizátor předem přepíše relativní dny na konkrétní data a zkontroluje je v prohlížeči nastaveném na pražský čas. Po každém běhu založí novou testovací DB a zopakuje přípravu výchozích dat. Pro A2 předem vytvoří a potvrdí rezervaci Jany přes běžné rozhraní, zaznamená její ID a ověří výchozí stav. |
+| Nezávislé ověření | Po úloze nejdřív zaznamenat, co si účastník myslí. Potom organizátor podle ID načte detail přes `GET /api/reservations/:id`. U nových záznamů zjistí ID z `GET /api/reservations?user_id=student_jana` podle křečka a intervalu. U uvolnění termínu nebo čekající žádosti použije také `GET /api/reservations/availability` s parametry `hamster_id`, `start_time`, `end_time` v ISO 8601. Zaznamená očekávaný i skutečný stav. |
+| Platnost závěrů | Jde o pozorování proxy účastníků nad demonstračním prostředím. Zjištění lze vztáhnout k daným scénářům a verzi. Výběr účastníků neumožňuje odhad úspěšnosti všech studentů ani běžného provozu. |
+
+**Příprava testovací instance** V oddělené kopii projektu nastavit `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_NAME`, případně `DB_PASSWORD`, a pro lokální PostgreSQL bez TLS `DB_SSL=false`. Ověřit, že v testovacím `.env` ani v terminálu není `DATABASE_URL` z jiného prostředí, protože má přednost. První start vytvoří schéma a katalog křečků. Před sezením zkontrolovat volné intervaly a výchozí stav A2 pomocí readbacku výše.
+
+**Technická kontrola přípravy** 25. 11. 2026, Windows, Node.js 24.19.0, lokální izolovaná PostgreSQL 17. Sestavení a start prošly. HTTP kontrola ověřila načtení webu, katalog, vytvoření návrhu pro Janu, přímé potvrzení Ferdy, čekající a následně schválenou žádost u Archimeda, storno a odpovídající změny dostupnosti. Po operacích se uložené stavy ověřily samostatným načtením detailu. Uživatelský běh v prohlížeči s účastníkem patří do C12.
+
+### A — Pozorované uživatelské úlohy
+
+**Validační otázka** Dokáže student samostatně zajistit návštěvu, správně poznat její výsledek a uvolnit jiný termín, který už nepotřebuje?
+
+**Karta pro účastníka** Použijte profil Jana. Pracujte s běžnou nápovědou. Po každé úloze řekněte, jestli je hotová a podle čeho to poznáváte.
+
+- **A1** Zajistěte si návštěvu Ferdy na `T+2` od 14:00 do 14:20.
+- **A2** Na `T+3` od 15:00 do 15:20 máte domluveného Ferdu. Rozvrh se změnil a návštěvu už nepotřebujete. Uvolněte termín pro ostatní.
+
+**Interní protokol** A1 začíná volným termínem. A2 pracuje s předem potvrzeným samostatným ID a lze ji provést nezávisle na A1. Začít měřit po předání karty, skončit po oznámení výsledku nebo po 5 minutách. Zapsat důležité kroky, zaváhání, chyby, spontánní opravy a přesné znění každé nápovědy. Moderátor může zopakovat zadání. Pokud musí ukázat konkrétní krok, zapíše dokončení s pomocí.
+
+| Úloha | Předem stanovené dokončení | Co vyplnit až při provedení |
+|---|---|---|
+| A1 | Jana má pro Ferdu přesný interval ve stavu `CONFIRMED` a správně uvede, že může s návštěvou počítat. | Kód účastníka, čas, kroky, chyby, pomoc, výrok, ID a skutečný stav, interpretace. `NOT RUN`. |
+| A2 | Původní ID je `CANCELLED`, termín je znovu dostupný a účastník správně popíše výsledek. | Kód účastníka, čas, kroky, chyby, pomoc, výrok, ID a dostupnost, interpretace. `NOT RUN`. |
+
+**Interpretace a limit** Samostatné dokončení vyžaduje splnění kritéria bez nápovědy ke konkrétnímu kroku. Pokud účastník odejde s návrhem `DRAFT` a myslí si, že je rezervováno, zapíše se rozpor. Metoda ukáže, kde tento účastník zaváhal. Příčinu lze následně zkoumat otázkou, ze samotné akce ji nelze určit.
+
+### B — Strukturovaný rozhovor s praktickou sondou
+
+**Validační otázka** Podle čeho student poznává, že může na návštěvu přijít, a odpovídá jeho očekávání tomu, co Křečkomat opravdu uložil?
+
+**Podklad pro účastníka** Student plánuje návštěvu během přestávky. Otázky položit v tomto pořadí před praktickou částí.
+
+1. Jak si běžně plánujete návštěvu nebo jinou aktivitu, na kterou se musíte předem objednat?
+2. Podle čeho poznáte, že máte vybraný termín skutečně zajištěný?
+3. Které informace potřebujete znát, než si návštěvu zapíšete do svého plánu?
+4. Co byste udělali, kdyby vám systém dal najevo, že o vašem termínu ještě někdo rozhoduje?
+5. Jak byste poznali, že se váš plán po pozdější změně skutečně promítl do rezervace?
+
+**Praktická sonda** „Zajistěte si návštěvu Ferdy na `T+4` od 14:00 do 14:20. Až budete mít jasno, řekněte, s čím teď podle vás můžete počítat.“ Termín je na začátku volný. Moderátor předem nevysvětluje stavy ani způsob potvrzení.
+
+**Interní protokol a důkaz** U každé otázky zapsat výrok a z něj odvozené očekávání. U sondy odděleně zapsat kroky, okamžik tvrzeného dokončení, doslovný výrok, ID a skutečný stav podle readbacku. Porovnat sdělení účastníka s uloženým stavem a označit shodu, rozpor nebo nejasnost. Odpovědi z rozhovoru pomohou vysvětlit očekávání. Funkčnost dokládá provedená sonda s readbackem. Jednotlivé výroky neurčují četnost potřeby v celé populaci. **Záznam rozhovoru a sondy** `NOT RUN`.
+
+### C — Scénářové akceptační posouzení
+
+**Validační otázka** Umožňuje systém studentovi závazně zajistit běžnou návštěvu a rozpoznat návštěvu s dohledem, u které rozhodnutí teprve přijde?
+
+| Scénář a karta pro proxy zadavatele | Předem stanovená akceptace a readback |
+|---|---|
+| **C1** „Potřebujete zajistit návštěvu Ferdy na `T+5` od 14:00 do 14:20. Posuďte, kdy je výsledek pro studenta dostačující.“ | Z volného termínu vznikne při dokončení `CONFIRMED` pro Janu, Ferdu a přesný interval. Zadavatel dovede z UI určit, zda si může návštěvu naplánovat. C1 se při výběru této metody skutečně provede na běžící instanci a načte se detail. |
+| **C2** „Chcete navštívit Archimeda na `T+5` od 15:00 do 15:20. Archimedes vyžaduje dohled správce, který teď není k dispozici. Posuďte, co byste v této situaci potřebovali vědět.“ | Žádost Jany má `PENDING_APPROVAL` a termín je dočasně nedostupný. Student rozpozná, že má čekat na rozhodnutí. Pokud se C2 provede, tým ověří detail i dostupnost. |
+
+**Otázky k vhodnosti** „Jaké rozhodnutí může student podle toho, co vidí, udělat?“, „Která informace vám pro jeho situaci chybí?“ a „Za jakých okolností by pro vás tento postup nebyl přijatelný?“
+
+**Interní evidence a limit** U každého kritéria zaznamenat očekávání, skutečný výsledek a odkaz na readback, pokud proběhl. Zvlášť uvést výrok proxy zadavatele, jeho námitku nebo neověřený předpoklad. Posouzení podporuje rozhodnutí o vhodnosti těchto scénářů. Formální zákaznické převzetí by vyžadovalo oprávněného zástupce. **Výsledky C1/C2** `NOT RUN`.
+
+### D — Krátký realistický pilot
+
+**Validační otázka** Dokážou student a správce v průběhu jedné návštěvy předat rozhodnutí, správně pochopit stav a uvolnit termín při změně plánu?
+
+**Karty pro účastníky** Studentovi na začátku sdělit „Chcete navštívit Archimeda na `T+6` od 14:00 do 14:20. Zařiďte návštěvu a řekněte, kdy s ní můžete počítat.“ Správci po odeslání žádosti předat „Máte k dispozici dohled pro uvedený termín. Vyřiďte žádost Jany tak, aby její návštěva mohla proběhnout.“ Po návratu studenta k výsledku předat „Přesunula se vám výuka. Návštěvu už nepotřebujete a termín má být volný pro ostatní.“ Karty předávat postupně. Student si po rozhodnutí znovu zobrazí své rezervace běžným použitím aplikace.
+
+**Interní protokol** Vyhradit 15–20 minut. Archimedes je na začátku aktivní, termín je volný a před všemi lhůtami. Studenta a správce vést odděleně. U každé události zaznamenat čas, aktivní roli, předání informace, mezery v porozumění, nápovědu a skutečný stav. Moderátor při zablokování zapíše dosažený stav a příčinu přerušení, pak může pilot ukončit nebo pokračovat s výslovně zaznamenanou pomocí.
+
+| Kontrolní bod | Očekávání a důkaz | Skutečnost |
+|---|---|---|
+| Student odeslal žádost | ID má `PENDING_APPROVAL`, dostupnost je `false`. Zapsat i to, co student očekává dál. | `NOT RUN` |
+| Správce rozhodl | Stejné ID má `CONFIRMED`, termín zůstává blokovaný. Zapsat, zda student po návratu do UI rozpoznal nový stav. | `NOT RUN` |
+| Student uvolnil termín | Stejné ID má `CANCELLED`, dostupnost je `true`. Zapsat, zda obě role pochopily konečný stav. | `NOT RUN` |
+
+**Závěrečné otázky** „Kdy jste si museli domyslet, co se mezitím stalo?“ a „Jakou informaci byste v běžném školním provozu potřebovali dřív?“
+
+**Limit** Krátká simulace s proxy účastníky zachytí předání a změny stavu během jednoho příběhu. Nepokrývá dlouhodobý provoz, vysokou zátěž ani skutečné doručování oznámení.
