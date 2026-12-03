@@ -1,0 +1,157 @@
+<!doctype html><html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SWI · C12 · CZ/EN</title><style>
+:root{color-scheme:light;--ink:#172e42;--navy:#102e47;--accent:#146d7a;--line:#d6e3e7;--bg:#f1f5f7;--muted:#4b6475}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.58 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-wrap:break-word}header{background:var(--navy);color:#fff;border-bottom:4px solid #39b0aa;padding:19px max(16px,calc((100vw - 1060px)/2));display:flex;align-items:center;justify-content:space-between;gap:12px}header strong{display:block;font-size:15px;letter-spacing:.08em}header small{color:#c8e3e8;font-size:12px}nav{display:flex;gap:6px;flex-shrink:0}button{font:600 14px system-ui;cursor:pointer;border:1px solid #9ab3bf;border-radius:6px;padding:8px 13px;background:#fff;color:var(--navy)}nav button{background:#1b485f;color:#fff;border-color:#648494}nav button[aria-pressed=true]{background:#c9eee8;color:var(--navy)}button:focus-visible,summary:focus-visible{outline:3px solid #c17b00;outline-offset:3px}main{max-width:1092px;margin:26px auto 55px;padding:0 16px}.language{background:white;border:1px solid var(--line);border-radius:11px;padding:30px 39px;margin-bottom:24px;box-shadow:0 3px 14px #102e470a}h1{font-size:clamp(25px,3vw,34px);line-height:1.2;color:var(--navy);margin:0 0 19px;letter-spacing:-.4px}h2{font-size:21px;color:var(--accent);line-height:1.3;margin:28px 0 10px;padding-top:16px;border-top:1px solid var(--line)}p{margin:9px 0 14px}ul{padding-left:23px;margin:10px 0 15px}li{margin:6px 0}strong{color:#0b3c53}header strong{color:white}code{font: .9em ui-monospace,SFMono-Regular,Consolas,monospace;background:#edf3f5;border-radius:3px;padding:1px 4px;overflow-wrap:anywhere}.table-wrap{overflow-x:auto;margin:15px 0 20px;width:100%}table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.45}th,td{border:1px solid var(--line);text-align:left;padding:9px 12px;vertical-align:top}th{background:#e8f2f4;color:#214a5b}tr:nth-child(even) td{background:#f8fafb}td:last-child:where([style*="right"]){font-variant-numeric:tabular-nums}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f4f8fa;border:1px solid #c7dce2;padding:16px;border-radius:7px;font:12px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;max-height:520px;overflow:auto}pre code{font:inherit;background:transparent;padding:0}.template-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}.template-tools output{font-size:13px;color:var(--muted)}footer{color:var(--muted);font-size:12px;margin:0 3px}body:not(.js) .language{display:block!important}body:not(.js) nav,body:not(.js) .template-tools{display:none}.js .language[hidden]{display:none}
+@media(max-width:700px){body{font-size:15px}header{padding:12px}header strong{font-size:13px}header small{font-size:11px}nav button{padding:6px 10px}main{padding:0 9px;margin:13px auto 30px}.language{padding:19px 16px}h2{font-size:19px}table{font-size:13px}th,td{padding:8px}pre{font-size:11px;max-height:440px}}
+@media print{body{background:white;font-size:11pt}header{background:white;color:var(--navy);padding:0 0 12pt;border-bottom:1px solid var(--line)}header strong,header small{color:var(--navy)}nav,footer,.template-tools{display:none!important}main{max-width:none;padding:0;margin:0}.language{padding:0;border:0;box-shadow:none}.language[hidden]{display:none!important}h1,h2{break-after:avoid}h2{font-size:15pt}table{font-size:10pt}tr{break-inside:avoid}pre{max-height:none;overflow:visible;font-size:8pt}p,li{orphans:3;widows:3}}
+</style></head><body><header><div><strong>SWI · C12</strong><small>VŠB-TUO FEI · 2026/27 · Validation execution</small></div><nav aria-label="Jazyk / Language"><button data-switch="cs" type="button" aria-pressed="true">CZ</button><button data-switch="en" type="button" aria-pressed="false">EN</button></nav></header><main><section class="language" lang="cs"><h1>C12 — Proveďte validaci svého rezervačního systému</h1>
+<p><strong>Cíl:</strong> zjistit, zda váš skutečný produkt umožňuje uživateli dosáhnout zamýšleného cíle. Navazujete na čtyři připravené validační postupy z C11.</p>
+<h2>1. Vyberte metodu a účastníka</h2>
+<p>Ponechte v projektu podklady pro všechny čtyři metody A–D z C11. Vyberte <strong>nejméně jednu metodu nebo smysluplnou kombinaci</strong> podle otázky, kterou potřebujete zodpovědět. Stručně zdůvodněte výběr. Pokud je to vhodné, zahrňte funkci, kterou deklarujete jako dokončenou.</p>
+<p>Experiment proveďte alespoň s jedním člověkem <strong>mimo váš tým, který dosud nezná vaši aplikaci</strong>. Ideální je výměna účastníků mezi projektovými týmy. Můžete využít také jiného studenta, kolegu nebo známého, pokud dokáže převzít zamýšlenou uživatelskou roli. Uveďte, pokud jde pouze o zástupce cílového uživatele (proxy).</p>
+<p>Můžete pracovat ve cvičení nebo samostatně mimo něj. Přítomnost vyučujícího není nutná. Účastník musí s účastí souhlasit; v evidenci stačí anonymní označení, např. P1. Nezaznamenávejte zbytečné osobní údaje.</p>
+<h2>2. Proveďte připravený postup na běžícím systému</h2>
+<p>Použijte vlastní plán C11, jeho předem stanovené podmínky, bezpečná testovací data a identifikovanou verzi aplikace. Případné změny protokolu zdůvodněte a zaznamenejte před provedením. Účastník dostává běžné uživatelské podklady, nikoli skrytý postup nebo očekávaný výsledek. Zaznamenejte případnou pomoc.</p>
+<table>
+<thead>
+<tr>
+  <th>Vybraná metoda</th>
+  <th>Co skutečně provedete a zaznamenáte</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>A – Pozorování</td>
+  <td>Připravené dvě uživatelské úlohy, akce, chyby, pomoc, čas, přesvědčení uživatele a skutečný stav.</td>
+</tr>
+<tr>
+  <td>B – Rozhovor + použití</td>
+  <td>Připravených pět otevřených otázek a praktickou sondu na aplikaci; odpovědi a očekávání odděleně od výsledku použití.</td>
+</tr>
+<tr>
+  <td>C – Scénářové akceptační posouzení</td>
+  <td>Posouzení připravených dvou scénářů účastníkem a provedení alespoň jednoho; akceptační podmínky, námitky a reálný výsledek.</td>
+</tr>
+<tr>
+  <td>D – Krátký pilot</td>
+  <td>Připravený souvislý pracovní příběh včetně změny situace; průběh, skutečné stavy a závěrečné otázky.</td>
+</tr>
+</tbody>
+</table>
+<p>Při každém tvrzení o dokončení rezervace či jiné operace ověřte nezávisle relevantní uložený stav. Hláška na obrazovce, samotný názor nebo spokojenost účastníka není dostačující důkaz. Neúspěšný, neprovedený nebo blokovaný krok přiznejte; neoznačujte jej za úspěšný.</p>
+<h2>3. Zapište výsledek do existujícího projektu</h2>
+<p>Použijte připravené formuláře C11. Stačí doplnit jeden stručný záznam s odkazy na skutečnou evidenci:</p>
+<table>
+<thead>
+<tr>
+  <th>Položka</th>
+  <th>Co doložit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Metoda a otázka</td>
+  <td>Výběr, zdůvodnění a odkaz na připravený protokol</td>
+</tr>
+<tr>
+  <td>Provedení</td>
+  <td>Datum, testovaný commit/tag, anonymní účastník a role, podmínky</td>
+</tr>
+<tr>
+  <td>Výsledky</td>
+  <td>Skutečné odpovědi, pozorování či měření dle metody, očekávání a reálný stav, případná pomoc</td>
+</tr>
+<tr>
+  <td>Zjištění</td>
+  <td>Co fungovalo, co ne a které tvrzení to podporuje či zpochybňuje</td>
+</tr>
+<tr>
+  <td>Rozhodnutí</td>
+  <td>Co ponechat, co změnit nebo dále ověřit; proč</td>
+</tr>
+<tr>
+  <td>Omezení</td>
+  <td>Co z tohoto experimentu nelze vyvodit</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Hotovo:</strong> čtyři plány C11 + skutečně provedený a vyhodnocený experiment C12. Nemusíte implementovat všechny zjištěné změny ani prokázat, že uživatel uspěl za každou cenu. Pokud aplikaci po experimentu změníte, identifikujte testovanou verzi a uveďte, co zůstává neověřeno. Výsledek přiložte k finálnímu ZIPu. Vše dokončete před termínem závěrečného odevzdání v LMS.</p>
+</section><section class="language" lang="en"><h1>C12 — Execute validation of your Reservation System</h1>
+<p><strong>Goal:</strong> establish whether your actual product supports the user's intended goal. Build on the four validation approaches prepared in C11.</p>
+<h2>1. Select a method and a participant</h2>
+<p>Keep the materials for all four C11 methods A–D in your project. Select <strong>at least one method or a meaningful combination</strong> according to the question you need to answer. Briefly explain your selection. Where appropriate, include the functionality you intend to declare completed.</p>
+<p>Run the study with at least one person <strong>outside your team who is unfamiliar with your application</strong>. Exchanging participants between project teams is recommended. Another student, colleague or acquaintance is also acceptable if they can take the intended user role. State whether they are only a proxy for the target user.</p>
+<p>You may work during the exercise or independently outside class. The instructor does not need to be present. Obtain the participant's agreement; an anonymous identifier such as P1 is sufficient. Do not collect unnecessary personal data.</p>
+<h2>2. Execute your prepared procedure on the running product</h2>
+<p>Use your own C11 protocol, predefined criteria, safe test data and an identified application version. Explain and record any protocol amendments before execution. Give the participant ordinary user-facing materials, not the hidden solution steps or expected technical outcome. Record any assistance.</p>
+<table>
+<thead>
+<tr>
+  <th>Selected method</th>
+  <th>What to actually execute and record</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>A – Observed tasks</td>
+  <td>Both prepared user tasks, actions, errors, assistance, time, user belief and actual state.</td>
+</tr>
+<tr>
+  <td>B – Interview + use</td>
+  <td>The five prepared open questions and practical product probe; record responses and expectations separately from the outcome of using the product.</td>
+</tr>
+<tr>
+  <td>C – Scenario-based acceptance review</td>
+  <td>Have the participant assess both prepared scenarios and execute at least one; record acceptance conditions, objections and the real outcome.</td>
+</tr>
+<tr>
+  <td>D – Short pilot</td>
+  <td>The prepared connected work story, including changing circumstances; record progress, actual states and closing questions.</td>
+</tr>
+</tbody>
+</table>
+<p>Independently check the relevant persisted state for each claim that a booking or another operation has been completed. An on-screen message, opinion or satisfaction alone is not sufficient proof. Report failed, unexecuted or blocked steps honestly; do not mark them successful.</p>
+<h2>3. Record the outcome in your existing project</h2>
+<p>Reuse your prepared C11 forms. Add one concise record linking to the actual evidence:</p>
+<table>
+<thead>
+<tr>
+  <th>Item</th>
+  <th>What to substantiate</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Method and question</td>
+  <td>Selection, rationale and link to prepared protocol</td>
+</tr>
+<tr>
+  <td>Execution</td>
+  <td>Date, tested commit/tag, anonymous participant and role, conditions</td>
+</tr>
+<tr>
+  <td>Results</td>
+  <td>Actual responses, observations or measures as appropriate, expected and actual state, assistance</td>
+</tr>
+<tr>
+  <td>Findings</td>
+  <td>What worked, what did not and which claim this supports or challenges</td>
+</tr>
+<tr>
+  <td>Decision</td>
+  <td>What to keep, change or investigate next, and why</td>
+</tr>
+<tr>
+  <td>Limitations</td>
+  <td>What the study cannot establish</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Done:</strong> all four C11 plans plus an actually executed and evaluated C12 study. You need not implement every improvement or obtain a successful participant outcome at all costs. If you change the application after the study, identify the tested version and disclose what remains unverified. Include the outcome in your final ZIP. Finish before the final submission deadline in LMS.</p>
+</section><footer>SWI · 2026/27 · 27. 11. 2026</footer></main><script>
+(()=>{const pages=[...document.querySelectorAll('.language')], tabs=[...document.querySelectorAll('[data-switch]')];
+function show(lang){pages.forEach(p=>p.hidden=p.lang!==lang);tabs.forEach(t=>t.setAttribute('aria-pressed',String(t.dataset.switch===lang)));document.documentElement.lang=lang}
+document.body.classList.add('js');tabs.forEach(t=>t.addEventListener('click',()=>show(t.dataset.switch)));show('cs');
+for(const table of document.querySelectorAll('table')){const wrap=document.createElement('div');wrap.className='table-wrap';table.before(wrap);wrap.append(table)}
+for(const button of document.querySelectorAll('[data-copy]')){button.addEventListener('click',async()=>{const section=button.closest('.language'), code=section.querySelector('pre code'), status=section.querySelector('output');const cs=section.lang==='cs';try{await navigator.clipboard.writeText(code.textContent);status.textContent=cs?'Zkopírováno.':'Copied.'}catch(e){const range=document.createRange();range.selectNodeContents(code);const sel=window.getSelection();sel.removeAllRanges();sel.addRange(range);status.textContent=cs?'Text vybrán. Stiskněte Ctrl+C (nebo Cmd+C).':'Text selected. Press Ctrl+C (or Cmd+C).'}})}
+})();
+</script></body></html>
