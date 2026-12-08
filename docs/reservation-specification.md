@@ -25,7 +25,7 @@ Přihlášený student odešle požadavek obsahující identifikátor křečka, 
 
 **Pozorovatelné požadavky:**
 
-- **REQ-01:** Pokud student smí vytvářet rezervace, křeček existuje a je aktivní, interval je platný, začátek leží nejpozději 15 minut v budoucnosti (`currentTime <= start - 15 min`), aktuálně se nepřekrývá s rezervací `CONFIRMED` stejného křečka a jeho případné budoucí potvrzení by podle současného stavu nepřekročilo denní limit, systém vytvoří právě jednu rezervaci ve stavu `DRAFT` a vrátí její identifikátor a stav.
+- **REQ-01:** Pokud student smí vytvářet rezervace, křeček existuje a je aktivní, interval je platný, začátek leží alespoň 15 minut v budoucnosti (`currentTime <= start - 15 min`), aktuálně se nepřekrývá s rezervací `CONFIRMED` stejného křečka a jeho případné budoucí potvrzení by podle současného stavu nepřekročilo denní limit, systém vytvoří právě jednu rezervaci ve stavu `DRAFT` a vrátí její identifikátor a stav.
 - **REQ-02:** Pokud některá vstupní podmínka není splněna, systém požadavek odmítne s rozlišitelným důvodem a nevytvoří žádnou rezervaci.
 
 **Předpoklady:**

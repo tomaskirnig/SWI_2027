@@ -1586,7 +1586,7 @@
             <div class="booking-actions">
               <div class="lead-time-notice">
                 <span>⏱️</span>
-                <span>Termín musí začínat nejpozději 15 minut od nynějška.</span>
+                <span>Začátek termínu musí být alespoň 15 minut v budoucnosti.</span>
               </div>
 
               <div class="booking-actions-left">
@@ -1708,7 +1708,7 @@
           <div class="section-header">
             <div>
               <h2 class="section-title">Žádosti čekající na schválení</h2>
-              <p class="section-desc">Studenti čekají na vaše posouzení. Schválením dojde k alokaci křečka.</p>
+              <p class="section-desc">Termíny čekajících žádostí jsou dočasně blokované. Schválením se rezervace závazně potvrdí.</p>
             </div>
             <button class="btn btn-outline btn-sm" onclick="loadAdminRequests()">
               🔄 Obnovit frontu
@@ -1729,7 +1729,7 @@
           <div class="section-header">
             <div>
               <h2 class="section-title">Celkový přehled všech rezervací v systému</h2>
-              <p class="section-desc">Kompletní historie pro kontrolu vytížení křečků.</p>
+              <p class="section-desc">Přehled nejvýše 15 rezervací v systému.</p>
             </div>
             <button class="btn btn-outline btn-sm" onclick="loadAllSystemReservations()">
               🔄 Obnovit přehled
@@ -2412,7 +2412,7 @@
           statusNote = 'Správce žádost neschválil (křeček potřebuje klid).';
         } else if (r.status === 'EXPIRED') {
           badge = `<span class="badge badge-muted">Vypršelo</span>`;
-          statusNote = 'Návrh nebyl včas potvrzen před začátkem slotu.';
+          statusNote = 'Žádost vypršela bez rozhodnutí správce. Lhůta pro rozhodnutí končí hodinu před začátkem.';
         }
 
         return `
@@ -2473,7 +2473,7 @@
                     <span class="badge badge-lavender">Žádost #${r.id}</span>
                   </div>
                   <div class="res-info-meta">👤 Student: <strong>${r.user_id}</strong> &bull; 📅 ${timeFmt}</div>
-                  <div class="res-info-note">Vyžaduje posouzení kustoda před alokací.</div>
+                  <div class="res-info-note">Termín je dočasně blokovaný. Schválením se rezervace závazně potvrdí.</div>
                 </div>
               </div>
               <div class="res-card-actions">

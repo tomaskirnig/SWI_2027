@@ -1,6 +1,6 @@
 # Architektura a rozhodnutí (Architecture and Decisions)
 
-Zde budou zaznamenávána důležitá architektonická rozhodnutí (Architecture Decision Records - ADR) a popis technického řešení.
+Dokument zaznamenává důležitá architektonická rozhodnutí projektu (Architecture Decision Records — ADR) a popisuje technické řešení.
 
 ## Technologický stack
 - **Backend:** Node.js, Express, TypeScript

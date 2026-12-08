@@ -68,7 +68,7 @@ Pro každou dvojici student–křeček smí součet potvrzených rezervací (`CO
 
 Hranice pro předání oznámení, v současném prototypu simulovaná přes NotificationSender.
 
-Po skutečném přechodu rezervace do stavu `CONFIRMED` nebo `CANCELLED` systém vytvoří požadavek na oznámení uživateli. Selhání doručení stav rezervace nevrací zpět; při přímém pokusu po Confirm/Cancel systém vrátí varování a zprávu ponechá jako FAILED. Výsledky schválení a expirace se evidují jako PENDING v outboxu. Automatický dispatcher ani retry worker nejsou implementované.
+Po skutečném přechodu rezervace do stavu `CONFIRMED` nebo `CANCELLED` systém vytvoří požadavek na oznámení uživateli. Selhání doručení stav rezervace nevrací zpět; při přímém pokusu po Confirm/Cancel systém vrátí varování a nastaví stav oznámení na `FAILED`, pokud je zápis do databáze dostupný. Pokud selže i zápis stavu oznámení, požadavek zůstává uložený a může zůstat `PENDING`; změna rezervace je zachována a odpověď obsahuje varování. Výsledky schválení a expirace se evidují jako `PENDING` v outboxu. Automatický dispatcher ani retry worker nejsou implementované.
 
 ## Assumption
 

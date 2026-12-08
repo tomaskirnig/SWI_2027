@@ -245,7 +245,7 @@ Odvozeno celkem 10 unit testů pokrývajících kontrakt rozhraní, větvení al
 #### Test T-DD-02 (Předstih 15 minut – Algorithm branch):
 - **Selected level:** `Unit test`
 - **Why this level:** Pravidlo předstihu je čistá časová matematika závislá pouze na dvou instancích času (`currentTime` a `start`). Testování na unit úrovni umožňuje deterministicky předat libovolný virtuální čas `now` bez nutnosti běžící databáze nebo HTTP serveru a bez závislosti na systémových hodinách OS.
-- **What design decision does this test verify?** Ověřuje návrhové rozhodnutí, že `ConfirmationPolicy` přijímá referenční čas `currentTime` jako explicitní parametr kontraktu a vynucuje striktní nerovnost `currentTime <= start - 15 min` (`BR-03`).
+- **What design decision does this test verify?** Ověřuje návrhové rozhodnutí, že `ConfirmationPolicy` přijímá referenční čas `currentTime` jako explicitní parametr kontraktu a vynucuje neostrou podmínku `currentTime <= start - 15 min` (`BR-03`), která připouští úspěch i přesně 15 minut před začátkem.
 
 #### Test T-DD-06B (Výpočet čerpání limitu přes půlnoc – Domain Calculation):
 - **Selected level:** `Unit test`
@@ -681,3 +681,12 @@ Plánovaný limit byl 5 minut na úlohu. A1 pokračovala do 5:55, tedy o 55 s d�
 ### 6. Omezení
 
 Jediný dospělý programátor v proxy roli nenahrazuje reprezentativní vzorek studentů. Pomoc s profilem ovlivnila samostatnost A1 a seznámení s aplikací před A2. Neplánované překročení limitu A1 a průběžné měření s pouze odvozeným odhadem A2 omezují přesnost časových závěrů. Poznámky jsou moderátorský záznam s následným upřesněním; nahrávka ani úplný protokol všech kliknutí nejsou k dispozici. Výrok o nedokončení A1 nenahrazuje test Confirm, ke kterému se P1 přes UI nedostal. Sezení neověřuje schvalování, expirace, notifikace, další uživatele ani dlouhodobý provoz. Kód případně změněný po commitu `3040b03` by vyžadoval samostatné vymezení nově neověřeného chování.
+
+
+## Finální verze a ověření balíčku (8. 12. 2026)
+
+**Verze:** tag `v1.0-final`, archiv `SWI_Kreckomat.zip`. [Úplný výstup ověření a SHA-256 zdrojů](verification-package.txt) zachycuje čistou instalaci rozbaleného kandidáta mimo pracovní repozitář, build, celou sadu `check:c09` a produkční start s GET ověřením API, katalogu a webu. Vše skončilo návratovým kódem 0. Finální zdroje, testy, skripty, konfigurace a npm manifesty jsou s tímto kandidátem bytově shodné; následně byly doplněny výsledky a release metadata v dokumentaci. Archiv zachovává strukturu projektu a obsah zařazených souborů z tagu, bez cache a interních podkladů.
+
+**Rozdíly proti uživatelské verzi C12 `3040b03`:** opraveny pouze popisky předstihu, schvalování, expirace a rozsahu přehledu. Doménová logika, transakce, nabídka délek i navigace se nezměnily. Tyto nové popisky nejsou vydávány za opakovaně uživatelsky validované. Původní výsledky A1/A2, pomoc i odchylky měření zůstávají zachovány.
+
+**Rozhodnutí:** `CONDITIONAL` pro akademické odevzdání se známým omezením UI 15/30 minut, proxy validace, simulovaných integrací a nedoloženého finálního odchozího C06 assessmentu. Jeho obnovený draft se přikládá transparentně jako draft; finální doklad tím není nahrazen. Toto pozdější rozhodnutí nahrazuje předchozí `HOLD` z uzavření C12. Nahrání do LMS a jeho potvrzení zajišťuje tým.

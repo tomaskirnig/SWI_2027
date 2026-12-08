@@ -40,7 +40,7 @@ Pro spuštění projektu potřebujete mít:
 
 2. **Instalace závislostí:**
    ```bash
-   npm install
+   npm ci
    ```
 
 3. **Nastavení prostředí:**
@@ -63,8 +63,8 @@ Pro spuštění projektu potřebujete mít:
    ```
    Alternativně lze použít jednotlivé proměnné `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`. Soubor `.env` je ignorovaný Gitem; sdílená šablona `.env.example` obsahuje vzorové hodnoty.
 
-4. **Příprava databáze na cloudu:**
-   Veškerá data jsou **uložena na cloudu v Supabase PostgreSQL** (nikoliv lokálně). Do webového rozhraní Supabase nemusíte ručně naklikávat žádné tabulky ani spouštět SQL skripty — aplikace při svém prvním spuštění sama odešle do Supabase inicializační příkazy, které v cloudové databázi vytvoří potřebné tabulky (`hamsters`, `reservations`, `notifications_outbox`) a vloží výchozí křečky do katalogu.
+4. **Příprava databáze:**
+   Data se ukládají do PostgreSQL podle nastaveného připojení — do lokální instance nebo do Supabase. Cílová databáze musí předem existovat a připojený uživatel musí mít oprávnění vytvářet tabulky a zapisovat data. Aplikace při startu vytvoří potřebné tabulky (`hamsters`, `reservations`, `notifications_outbox`), pokud ještě neexistují, a připraví výchozí katalog křečků.
 
 ## Spuštění a ovládání projektu
 
@@ -87,6 +87,8 @@ Všechny klíčové příkazy jsou definovány v `package.json`:
 
 Pro samostatný běh nových regresí použijte `npm run verify:regression`. Ověřovací sady mažou rezervace a outbox v nakonfigurované databázi; používejte pouze oddělenou testovací databázi.
 
+`npm run spike` zachovává historický experiment C01 a vytváří starší schéma tabulky `reservations`. Spouštějte jej pouze nad vlastní prázdnou databází oddělenou od aplikace, validace C12 i regresních sad. Databázi vytvořenou tímto spikem následně nepoužívejte pro současnou aplikaci; její inicializace existující starší schéma nemigruje.
+
 Server standardně naslouchá na portu definovaném v `.env` (výchozí: `http://localhost:3000`).
 
 ---
@@ -96,7 +98,8 @@ Server standardně naslouchá na portu definovaném v `.env` (výchozí: `http:/
 Po spuštění serveru otevřete v prohlížeči:
 👉 **`http://localhost:3000`**
 
-Aplikace nabízí dva plně funkční režimy přepínatelné v horní liště:
+Aplikace nabízí studentský a správcovský pohled přepínatelné v horní liště. Rezervační formulář podporuje délky **15 a 30 minut**; 20minutovou návštěvu přes něj vytvořit nelze. Serverové API tuto délku podporuje. Omezení formuláře a jeho dopad zachycuje [validace C12](docs/evidence-and-evolution.md#c12--provedení-a-vyhodnocení-validace).
+
 1. **🎓 Studentský pohled:**
    - Prohlížení katalogu křečků s jejich povahou a stavem.
    - **Týdenní harmonogram obsazenosti:** Zobrazení obsazených a volných časových slotů vybraného křečka s plynulým scrollováním při více rezervacích v jednom dni.
@@ -136,7 +139,7 @@ Pokud preferujete ovládání přes HTTP klienta (cURL, Postman, REST Client):
 Tato end-to-end cesta představuje minimální plně spustitelnou část aplikace pro fázi CP1:
 
 1. **`POST /api/reservations`** 
-   - V těle požadavku přijde: `user_id`, `hamster_id` (např. "Ferda"), `start_time` a `end_time`.
+   - V těle požadavku přijde: `user_id`, `hamster_id` (např. `"ferda"`), `start_time` a `end_time`.
 2. **→ validate** 
    - Kontrola "Common rule": Ověříme v databázi, že Ferda v daný čas nemá jinou potvrzenou rezervaci.
    - Kontrola "Domain-specific rule": Ověříme, že požadovaný interval spolu s potvrzenými rezervacemi stejné dvojice `user_id` a `hamster_id` nepřekročí 30 minut v žádném kalendářním dni (`Europe/Prague`); přesná pravidla jsou v [Project Frame](docs/intent-and-change.md#domain-specific-business-rule).
@@ -166,7 +169,7 @@ Ověření oprav z 22. 10. 2026 a identifikace pracovní verze: [evidence](docs/
 
 ## Ověření lhůty Confirm pro C08
 
-Spolužák provede [peer review návrhu CR-08](docs/review-c08.md) a výsledek uloží do [záznamu v kartě](docs/intent-and-change.md#záznam-peer-review).
+Peer review návrhu CR-08 již proběhlo. Jeho výsledek a vypořádání připomínek jsou uvedeny v [záznamu v kartě CR-08](docs/intent-and-change.md#záznam-peer-review); původní [podklady pro review](docs/review-c08.md) zůstávají zachovány jako součást evidence změny.
 
 [Záznam obou scénářů C08](docs/evidence-and-evolution.md#c08--ověření-f1-na-výchozí-verzi) vychází z commitu `c39d54feda198c78c1b330ce3008f2eb6e83ae97`. Pro opakování reprodukce spusťte příkazy z kořene checkoutu tohoto commitu nebo z kořene rozbaleného balíčku C08 (adresář `Kreckomat-C08` s `package.json`). Pokud skript v cílovém checkoutu ještě není, použijte jeho absolutní cestu z checkoutu s dokumentací C08. Pro ověření opravy použijte stejný skript nad výsledným commitem z C09.
 
@@ -179,7 +182,7 @@ $c08Data = Join-Path $env:TEMP ("swi-c08-" + [guid]::NewGuid().ToString("N"))
 $c08Port = 55015
 initdb -D $c08Data -U swi_c08 --auth=trust --encoding=UTF8 --no-locale
 if ($LASTEXITCODE -ne 0) { throw "Inicializace testovací DB selhala." }
-pg_ctl -D $c08Data -l "$c08Data/server.log" -o "-h 127.0.0.1 -p $c08Port" -w start
+pg_ctl -D $c08Data -l "$c08Data.log" -o "-h 127.0.0.1 -p $c08Port" -w start
 if ($LASTEXITCODE -ne 0) { throw "Start testovací DB selhal." }
 try {
     createdb -h 127.0.0.1 -p $c08Port -U swi_c08 swi_c08_f1
@@ -207,7 +210,7 @@ $c09Data = Join-Path $env:TEMP ("swi-c09-" + [guid]::NewGuid().ToString("N"))
 $c09DbPort = 55439
 initdb -D $c09Data -U swi_c08 --auth=trust --encoding=UTF8 --no-locale
 if ($LASTEXITCODE -ne 0) { throw "Inicializace testovací DB selhala." }
-pg_ctl -D $c09Data -l "$c09Data/server.log" -o "-h 127.0.0.1 -p $c09DbPort" -w start
+pg_ctl -D $c09Data -l "$c09Data.log" -o "-h 127.0.0.1 -p $c09DbPort" -w start
 if ($LASTEXITCODE -ne 0) { throw "Start testovací DB selhal." }
 try {
     createdb -h 127.0.0.1 -p $c09DbPort -U swi_c08 swi_c08_f1

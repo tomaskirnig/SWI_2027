@@ -1,0 +1,186 @@
+Ověření čistého balíčku — 8. 12. 2026
+Finální označení verze: v1.0-final (tag v repozitáři).
+Kandidát byl sestaven ze schválených změn nad commitem 65d5b55 a rozbalen do nové složky mimo projekt.
+Kandidát ZIP SHA-256: 199fd30fbfdbfbd332fc62d87a8cf4e4ce334a7c71d8a5301a3ea44f823db371
+Tento hash identifikuje testovacího kandidáta; není hashem finálního SWI_Kreckomat.zip.
+Kandidát: 42 souborů, všechny lokální odkazy dostupné; bez závislostí, DB, dist, .git, .env a interních podkladů.
+Po ověření byly doplněny pouze výsledky a release metadata v dokumentaci. Všechny níže identifikované zdroje, testy, skripty, konfigurace a npm manifesty jsou shodné s finálním tagem.
+Prostředí: Windows, Node.js v22.14.0, npm 10.9.2, PostgreSQL 17.11, nová izolovaná DB na 127.0.0.1:55491.
+Příkazy z kořene rozbaleného projektu:
+  npm ci --no-audit --no-fund
+  npm run check:c09 -- 55491
+  npm start (pro krátké ověření na portu 55992)
+Produkční start ověřen přes GET /api, GET /api/hamsters a GET /; moduly express/pg/tsx pocházely z node_modules rozbaleného projektu.
+Výsledky všech příkazů: exit 0. Dočasný aplikační server i PostgreSQL byly po ověření ukončeny.
+SHA-256 souborů ověřených ve Windows i uložených ve finálním tagu (Git LF):
+88093a82f4047e2acb78eea13b8b8e6487e617d04566aa068f5fad63e942f77c  .github/workflows/c09.yml
+498a643aab7fbb8db84b02099eaf6dc29863cc7a47f8ef2557881a327eef11ae  package-lock.json
+09a7aae3d94474059408d35bfe0092aefc5b85707eb86fe6e14e594f53810d81  package.json
+ceedc2ab992a956596bbefe691f7a84b13cde8ee54c8ad9cce260b66b9cddc43  public/index.html
+1c4fa552ea736e870d709364d97da0fadb3305027f56993f8a841bc018903da7  scripts/check-c09.cjs
+a26e77720198b8eb8c6e2fcf66fddca0651ca0e66a39ef06bb9c95a743e8682a  scripts/verify-c08-f1.cjs
+2b5aee2f07aecb8201d6246bcb3ba8f844294bc8a553c9fcb0352f2405110778  src/app.ts
+e1eecd445449b36c7d5b312542b9d0df1dd07c8438cf2519a5ea0d68b49e88f3  src/arch.test.ts
+7d057eda08e00a959c3479f749e86506afe2cb561433fc9f6103ccdd5953db05  src/db.ts
+2955ed941c416a06cb2a62590f5c0d9e45aad054cb26c6cd3a6684b9bd418553  src/decision-deadline.test.ts
+8408231908c60403fa169b84b26a0f842dba7bc079cd5050987cdeff64072ea4  src/domain.test.ts
+a116181ad4c3ec41f106246d6178cd5ac07417f425ab3ea14e64c1df59271adb  src/domain.ts
+ae21fbeafe8f300591e48af3e0ce9856b2ad696faa91756a0b12572b086334b2  src/final-regression.test.ts
+a65d4a8bf76e3be2bd3f0c491e0b76a90b8d290df3df9ed9daf59157bacab2d1  src/index.ts
+06f014ec46288b9e228a8a4c77d7031e7eb83be007d8ce7ad6877fe002ea9a03  src/notification.ts
+05887bcab4b8154d715803745a555274f7ee9b99b71d59e17dbd29d30e025cd4  src/regression.test.ts
+b5d13cdbb2bd3247afd24f8cc944bcabe527fcce12cd0367c577c65bd99e07bc  src/repository.ts
+dc2d2b9daf806275c3048514c5395d9dc1bdd457eab39dfbd356408788c2e876  src/service.ts
+d92c3e533490c0527af4dd77ecc6ffdcb1c163a3423db09a7a0a6ab33004a6b3  src/spike.ts
+d32943413457105d79a6dee3fb684a8fa2bf3dfe9a5b5c3173ba5c388002c152  src/ui-limit.test.ts
+5618ff23790365a722d09bbc1c72ec510d2ff1df184af5c68a9b31aa8396c00f  src/verify.ts
+91a68a6ccbc0a0f49431f7299751cfedc1fad2af02d242125b5db3f7e03f5ed8  tsconfig.json
+
+Verification from clean extracted candidate.zip; 2026-12-08; Node v22.14.0; PostgreSQL 17.11
+
+added 146 packages in 4s
+
+> swi_2027@1.0.0 check:c09
+> node scripts/check-c09.cjs 55491
+
+{"runtime":"v22.14.0","database":{"name":"swi_c08_f1","role":"swi_c08","version":"17.11","existing_reservations":null},"port":55491,"http":"http://127.0.0.1:55406"}
+{"caseId":"TC-C08-01","verdict":"PASS","id":1,"userId":"c08-student-early","hamsterId":"c08-ferda-early","start":"2026-12-08T15:36:01.508Z","end":"2026-12-08T15:46:01.508Z","cutoff":"2026-12-08T15:21:01.508Z","before":{"status":"DRAFT","outbox_count":0},"requestedAt":"2026-12-08T15:20:41.513Z","wait":{"at":"2026-12-08T15:20:41.583Z","waiterPid":26188,"blockerPid":19868,"event":"transactionid"},"releaseStarted":"2026-12-08T15:20:41.583Z","releaseFinished":"2026-12-08T15:20:41.583Z","response":{"status":200,"body":{"id":1,"status":"CONFIRMED","hamster_id":"c08-ferda-early","requires_approval":false,"message":"Rezervace ID 1 byla úspěšně potvrzena."}},"after":{"status":"CONFIRMED","outbox_count":1}}
+{"caseId":"TC-C08-02","verdict":"PASS","id":2,"userId":"c08-student-late","hamsterId":"c08-ferda-late","start":"2026-12-08T15:35:49.607Z","end":"2026-12-08T15:45:49.607Z","cutoff":"2026-12-08T15:20:49.607Z","before":{"status":"DRAFT","outbox_count":0},"requestedAt":"2026-12-08T15:20:41.609Z","wait":{"at":"2026-12-08T15:20:41.645Z","waiterPid":15064,"blockerPid":26188,"event":"transactionid"},"releaseStarted":"2026-12-08T15:20:49.720Z","releaseFinished":"2026-12-08T15:20:49.720Z","response":{"status":400,"body":{"error":"Rezervaci lze potvrdit nejpozději 15 minut před jejím začátkem.","offerTimeShift":false}},"after":{"status":"DRAFT","outbox_count":0}}
+
+> swi_2027@1.0.0 build
+> tsc
+
+
+> swi_2027@1.0.0 test
+> npm run test:unit && npm run test:arch && npm run test:ui
+
+
+> swi_2027@1.0.0 test:unit
+> tsx src/domain.test.ts
+
+=== Křečkomat – Unit testy odvozené z Detailed Designu (C05 DD) ===
+
+[PASS] T-DD-01: Interface Contract — Neplatný interval (start >= end) vrátí INVALID_INTERVAL
+[PASS] T-DD-02: Algorithm Branch — Potvrzení méně než 15 min před začátkem vrátí LEAD_TIME_VIOLATION
+[PASS] T-DD-02B: Boundary — Přesně 15 min před začátkem (start - 15 min) projde (D4)
+[PASS] T-DD-02C: Boundary — O 1 ms po lhůtě (start - 15 min + 1 ms) vrátí LEAD_TIME_VIOLATION (D4)
+[PASS] T-DD-03: Failure Behavior — Neaktivní křeček (isActive = false) vrátí HAMSTER_INACTIVE
+[PASS] T-DD-04A: State Transition — Běžný křeček přejde přímo do stavu CONFIRMED
+[PASS] T-DD-04B: State Transition — Křeček vyžadující dohled přejde do stavu PENDING_APPROVAL
+[PASS] T-DD-05A: Collision Detection — Překryv intervalů vrátí SLOT_CONFLICT
+[PASS] T-DD-05B: Collision Detection — Pouhý dotyk hranic (14:30) není kolize a projde
+[PASS] T-DD-06A: Daily Limit — Čerpání 20 min + požadavek 15 min překročí limit 30 min
+[PASS] T-DD-06B: Daily Limit — Rozpad intervalu přes půlnoc rozdělí minuty do dvou dnů
+[PASS] T-DD-07: Invariant — Rezervaci ve stavu CANCELLED nelze potvrdit
+[PASS] T-DD-08: Denní limit respektuje přesně 30 min a odmítne 1 ms navíc
+----------------------------------------
+PASS: 13
+FAIL: 0
+CELKEM: 13
+----------------------------------------
+
+
+> swi_2027@1.0.0 test:arch
+> tsx src/arch.test.ts
+
+
+=== Křečkomat – Ověření architektonických pravidel (C03 L2) ===
+
+[PASS] ARCH-01: Kontroler (src/app.ts) je izolován od databázového ovladače pg i pool.
+[PASS] ARCH-02: Doménový modul (src/domain.ts) obsahuje pouze čistou business logiku bez infrastruktury.
+[PASS] ARCH-03: Perzistenční vrstva (src/repository.ts) explicitně definuje IReservationRepository rozhraní.
+[PASS] ARCH-04: Aplikační služba deleguje SQL a transakce na repository.
+
+----------------------------------------
+Architektonická pravidla: VŠECHNA SPLNĚNA
+----------------------------------------
+
+
+> swi_2027@1.0.0 test:ui
+> tsx src/ui-limit.test.ts
+
+=== Křečkomat – Unit/VM testy denního limitu v UI (F2) ===
+
+[PASS] T-UI-01: PENDING_APPROVAL se započítává do denního limitu (20+15 blok, 20+10 OK).
+[PASS] T-UI-02: Noční rezervace s odlišným UTC datem se započte do pražského kalendářního dne.
+[PASS] T-UI-03: Půlnoční interval 23:50–00:10 při 20 min vyčerpání v 1. dni projde (30 a 10 min).
+[PASS] T-UI-04: Půlnoční interval 23:50–00:10 při 25 min vyčerpání v 1. dni je odmítnut.
+[PASS] T-UI-05: Přesně 30 min se sekundami, milisekundami a více záznamy projde; 1 ms navíc ne.
+
+PASS: 5, FAIL: 0
+
+> swi_2027@1.0.0 verify
+> tsx src/verify.ts && npm run verify:regression
+
+
+=== Křečkomat – ověření Specification Baseline ===
+
+[PASS] V-01 – Platný Create vytvoří DRAFT
+[PASS] V-02 – Neplatný interval nebo pozdní Create je odmítnut
+[PASS] V-03 – Neexistující křeček je odmítnut
+[PASS] V-04 – CONFIRMED blokuje Create, DRAFT neblokuje
+[PASS] V-05 – Denní limit 20 + 10 projde, 20 + 11 neprojde
+[PASS] V-06 – Volný aktivní křeček je AVAILABLE
+[PASS] V-07 – Překryv s CONFIRMED je UNAVAILABLE
+[PASS] V-08 – Dotyk hranic intervalů není kolize
+[PASS] V-09 – DRAFT a CANCELLED dostupnost neblokují
+[PASS] V-10 – Neaktivní křeček a neplatné Availability vstupy
+[PASS] V-11 – Platný DRAFT přejde do CONFIRMED
+[PASS] V-12 – Kolize vzniklá po Create zabrání Confirm
+[PASS] V-13 – Confirm znovu ověřuje denní limit
+[PASS] V-14 – Souběžné konfliktní Confirm dovolí nejvýše jeden
+[PASS] V-15 – CONFIRMED/CANCELLED nelze znovu potvrdit
+[PASS] V-15A – Pozdní Confirm je odmítnut
+[PASS] V-15B – Selhání Notification Service při Confirm
+[PASS] V-16 – Včasný Cancel DRAFT
+[PASS] V-17 – Cancel CONFIRMED uvolní dostupnost
+[PASS] V-18 – Pozdní Cancel CONFIRMED je odmítnut
+[PASS] V-19 – Opakovaný Cancel je idempotentní
+[PASS] V-20 – Cizí student nemůže rezervaci zrušit
+[PASS] V-20A – Selhání Notification Service při Cancel
+[PASS] V-20B – Souběžný Confirm a Cancel stejného DRAFTu
+[PASS] V-21 – Správce schválí PENDING_APPROVAL
+[PASS] V-22 – REJECT uvolní termín
+[PASS] V-23 – Student nesmí rozhodovat o PENDING_APPROVAL
+[PASS] V-24 – Nelze rozhodnout CANCELLED, EXPIRED ani CONFIRMED
+[PASS] V-25 – PENDING_APPROVAL v start - 60 min expiruje
+[PASS] V-26 – PENDING_APPROVAL dvě hodiny před začátkem neexpiruje
+
+----------------------------------------
+PASS: 30
+FAIL: 0
+CELKEM: 30
+----------------------------------------
+
+
+> swi_2027@1.0.0 verify:regression
+> tsx src/regression.test.ts
+
+[PASS] R-01 HTTP walking skeleton používá policy a odmítnutí nezmění data
+[PASS] R-02 Approve/Reject uloží právě jeden požadavek studentovi do outboxu
+[PASS] R-03 Expire × Cancel: po získání zámku expirací storno nepřepíše EXPIRED
+[PASS] R-04 Cancel × Expire: úspěšně zrušená žádost zůstane CANCELLED
+[PASS] R-05 Expire × Expire: jediný přechod a dvě oznámení bez duplicit
+[PASS] R-06 Chyba zápisu outboxu vrátí celou expiraci zpět
+[PASS] R-07 Souběžná nekolidující potvrzení nepřekročí denní limit
+REGRESSION PASS: 7; FAIL: 0
+[PASS] C09 Confirm: přesná hranice, +1 ms, schvalovací větev a adresáti outboxu
+[PASS] C09 APPROVE: -1 ms, přesná hranice a +1 ms
+[PASS] C09 skutečný zámek hamsters: APPROVE, HTTP 400, původní stav a outbox
+[PASS] C09 REJECT: -1 ms, přesná hranice a +1 ms
+[PASS] C09 skutečný zámek hamsters: REJECT, HTTP 400, původní stav a outbox
+[PASS] C09 Cancel: přesná hranice, +1 ms a idempotentní storno po lhůtě
+[PASS] C09 skutečný zámek reservations: cancel, HTTP 400, původní stav a outbox
+[PASS] FINAL-01: Create/Confirm přesně 30 min včetně sekund, ms a součtu; +1 ms odmítnuto bez vedlejšího zápisu
+[PASS] FINAL-02: Confirm/Cancel zachovají HTTP 200, warning a commit při selhání senderu nebo zápisu SENT/FAILED
+[PASS] FINAL-03: Create po skutečném čekání na PostgreSQL posoudí živý čas; přesný override zůstává deterministický
+FINAL REGRESSION PASS: 3; FAIL: 0
+◇ injected env (0) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+◇ injected env (0) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+🔄 Inicializuji databázové schéma a výchozí data...
+✅ Databáze připravena.
+⏰ Plánovač expirací: expirováno 3 žádostí.
+⏰ In-process plánovač expirací aktivován.
+🚀 Křečkomat API server běží na http://localhost:55992
+[PASS] Production smoke: isolated dependencies, dist/index.js, GET /api, DB catalog and static UI
+All commands exit 0; isolated PostgreSQL stopped after verification.
