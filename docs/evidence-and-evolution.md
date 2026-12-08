@@ -637,7 +637,7 @@ Pracovní verze vychází z `4add14a7cde05e6735962dc3bafcc63515b33e61`. Opravy, 
 
 Vybrána **metoda A — pozorované uživatelské úlohy**, podle [připraveného protokolu C11](#a--pozorované-uživatelské-úlohy). Otázka: dokáže první návštěvník zajistit přesně požadovanou návštěvu Ferdy a zrušit jiný, předem připravený termín tak, aby správně rozpoznal výsledek? Metoda umožňuje porovnat konkrétní kroky a přesvědčení účastníka s uloženými rezervacemi. Zahrnuje zamýšlený průchod Create/Confirm (A1) a Cancel (A2).
 
-Před sezením byla zvolena varianta s nezměněným UI a původním 20minutovým cílem. Tým předem věděl, že formulář nabízí pouze 15 a 30 minut; účastník toto omezení předem nedostal. Příprava A2 přes API byla stanovena v pracovním návodu před sezením, protože UI dvacetiminutovou fixture nevytvoří; karta úkolů zůstala zachována. Cílem nebylo zaručit úspěch úlohy. Samotné potvrzení rezervace se v A1 kvůli formuláři nedosáhlo, proto C12 není důkaz úspěšného uživatelského průchodu Confirm.
+Před sezením byla zvolena varianta s nezměněným UI a původním 20minutovým cílem. Tým předem věděl, že formulář nabízí pouze 15 a 30 minut; účastník toto omezení předem nedostal. Příprava A2 přes API byla stanovena před sezením, protože UI dvacetiminutovou fixture nevytvoří; karta úkolů zůstala zachována. Cílem nebylo zaručit úspěch úlohy. Samotné potvrzení rezervace se v A1 kvůli formuláři nedosáhlo, proto C12 není důkaz úspěšného uživatelského průchodu Confirm.
 
 ### 2. Provedení
 
@@ -674,7 +674,7 @@ Plánovaný limit byl 5 minut na úlohu. A1 pokračovala do 5:55, tedy o 55 s d�
 
 - **Ponechat** fungující Cancel, potvrzovací dialog a informaci o stornu; A2 je pro danou verzi a tohoto P1 podložena pozorováním i readbackem.
 - **Přiznat omezení UI v odevzdání:** dvacetiminutovou návštěvu nelze v běžném formuláři vytvořit. Deklarovaná dokončená funkcionalita Confirm se vztahuje na serverovou operaci API a její automatizované důkazy; C12 neprokazuje úspěšné vytvoření/potvrzení dvacetiminutové rezervace přes UI.
-- **Navržené následné změny:** rozšířit nabídku délky o 20 minut (nebo výběr délky sladit s podporovanými intervaly) a ověřit s novým účastníkem; zpřehlednit přístup k profilu a vlastním rezervacím. V tomto dokumentačním kroku se kód aplikace nemění a tyto změny nejsou označeny jako implementované ani validované.
+- **Navržené následné změny:** rozšířit nabídku délky o 20 minut (nebo výběr délky sladit s podporovanými intervaly) a ověřit s novým účastníkem; zpřehlednit přístup k profilu a vlastním rezervacím. Tyto změny zůstávají neimplementované a uživatelsky neověřené.
 - **C12 je provedeno a vyhodnoceno s uvedenými odchylkami**, A1 zůstává neúspěchem. Metody B–D zůstávají připravené a `NOT RUN`; následné otázky po úlohách se nevydávají za provedení metody B.
 - **Release:** `HOLD` do identifikace finálního balíčku a ověření ZIPu. Po těchto kontrolách lze rozhodnout o akademickém `CONDITIONAL` vydání s výslovným omezením UI a dalšími známými mezerami; tento zápis sám neprohlašuje balíček za READY.
 

@@ -15,6 +15,8 @@ Název týmu: **Křečkomat**
 
 Společný repozitář: [tomaskirnig/SWI_2027](https://github.com/tomaskirnig/SWI_2027).
 
+Finální odevzdávanou verzi identifikuje tag [`v1.0-final`](https://github.com/tomaskirnig/SWI_2027/tree/v1.0-final). Přehled výstupů, důkazů a známých omezení obsahuje [SUBMISSION.md](SUBMISSION.md).
+
 ## Struktura repozitáře
 
 - `docs/` - Dokumentace projektu (specifikace C02, architektura, evidence a rozhodnutí, status report a offline exporty CI/PR)

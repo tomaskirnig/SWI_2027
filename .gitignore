@@ -125,4 +125,12 @@ dist
 # Others
 zadani.txt
 
+# Local course references and internal working notes
+/zadani/
+/prednasky/
+/CURRENT_ANALYZE.md
+/Dokumentace.md
+/final_roadmap.md
+/P1_chekc.md
+
 tmp/

@@ -8,7 +8,7 @@ Zkontroluj prosím [kartu CR-08](intent-and-change.md#c08--cr-08-rozhodný-čas-
 2. **Volba řešení.** Projdi [matici dopadů](intent-and-change.md#matice-dopadů) a [varianty](intent-and-change.md#varianty-a-rozhodnutí). U doporučené varianty A zkontroluj, že se čas odečte až po všech potřebných zámcích, u Decide i po zámku křečka. Prověř také předpoklad, že běžná cesta běží bez `x-current-time` a přesná hranice se zkouší řízeným časem. Pokud dává smysl varianta B s časem z PostgreSQL, uveď konkrétní důvod.
 3. **Důkaz a předávka.** Přečti [výsledky TC-C08-01 a TC-C08-02](evidence-and-evolution.md#c08--ověření-f1-na-výchozí-verzi) a [plán ověření pro C09](intent-and-change.md#předávka-do-c09-po-schválení). U odmítnutí musí ověření zahrnout HTTP odpověď, stav rezervace i outbox. Zkontroluj pokrytí Confirm, obou rozhodnutí Decide a nového i opakovaného Cancel. Pokud test chybí, popiš vstup a očekávaný výsledek.
 
-Chceš-li pokus zopakovat, použij [návod a skript](../README.md#ověření-lhůty-confirm-pro-c08) s izolovanou databází. Na výchozí verzi očekávej `TC-C08-01 PASS` a `TC-C08-02 FAIL`. Druhý výsledek je reprodukce vady, kterou má řešit C09.
+Pro opakování pokusu slouží [návod a skript](../README.md#ověření-lhůty-confirm-pro-c08) s izolovanou databází. Očekávané výsledky na výchozí verzi jsou `TC-C08-01 PASS` a `TC-C08-02 FAIL`. Druhý výsledek je reprodukce vady, kterou má řešit C09.
 
 ## Kam zapsat výsledek
 
