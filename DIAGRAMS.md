@@ -2,7 +2,7 @@
 
 Tento dokument obsahuje vizuální specifikaci chování systému **Křečkomat** pro fázi **C02**. Diagramy jsou zapsány ve formátu [Mermaid](https://mermaid.js.org/) a lze je přímo prohlížet v Markdown náhledu (např. v GitHubu nebo VS Code) i v [Mermaid Live Editoru](https://mermaid.live).
 
-Diagramy vycházejí z doménových pravidel a požadavků definovaných v [docs/reservation-specification.md](docs/reservation-specification.md) a zohledňují rozšíření schvalovacího procesu podle [zadani.txt](zadani.txt) (Část B).
+Diagramy vycházejí z doménových pravidel a požadavků definovaných v [docs/reservation-specification.md](docs/reservation-specification.md) a zohledňují rozšíření schvalovacího procesu podle [Specification Baseline v0.2](docs/reservation-specification.md#4-specification-baseline-v02--změna-schvalovací-proces-část-b).
 
 ---
 

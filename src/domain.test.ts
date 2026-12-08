@@ -94,6 +94,46 @@ runTest('T-DD-02: Algorithm Branch — Potvrzení méně než 15 min před zač�
   }
 });
 
+runTest('T-DD-02B: Boundary — Přesně 15 min před začátkem (start - 15 min) projde (D4)', () => {
+  const start = new Date('2027-10-01T14:00:00.000Z');
+  const end = new Date('2027-10-01T14:30:00.000Z');
+  const nowExact = new Date('2027-10-01T13:45:00.000Z');
+
+  const candidate: ConfirmationCandidate = {
+    userId: 'student_tomas',
+    hamsterId: 'ferda',
+    start,
+    end,
+    status: 'DRAFT',
+  };
+
+  const result = policy.evaluate(candidate, ferda, [], new Map(), nowExact);
+  assert.equal(result.ok, true);
+  if (result.ok) {
+    assert.equal(result.targetStatus, 'CONFIRMED');
+  }
+});
+
+runTest('T-DD-02C: Boundary — O 1 ms po lhůtě (start - 15 min + 1 ms) vrátí LEAD_TIME_VIOLATION (D4)', () => {
+  const start = new Date('2027-10-01T14:00:00.000Z');
+  const end = new Date('2027-10-01T14:30:00.000Z');
+  const nowOneMsLate = new Date('2027-10-01T13:45:00.001Z');
+
+  const candidate: ConfirmationCandidate = {
+    userId: 'student_tomas',
+    hamsterId: 'ferda',
+    start,
+    end,
+    status: 'DRAFT',
+  };
+
+  const result = policy.evaluate(candidate, ferda, [], new Map(), nowOneMsLate);
+  assert.equal(result.ok, false);
+  if (!result.ok) {
+    assert.equal(result.code, 'LEAD_TIME_VIOLATION');
+  }
+});
+
 // ---------------------------------------------------------------------------
 // T-DD-03: Failure Behavior — Neaktivní křeček
 // ---------------------------------------------------------------------------

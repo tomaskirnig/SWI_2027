@@ -1,6 +1,6 @@
 # Peer review C08
 
-Zkontroluj prosím [kartu CR-08](intent-and-change.md#c08--cr-08-rozhodný-čas-při-změně-stavu-rezervace) jako druhý člen týmu. Cílem je posoudit návrh a rozhodnout před implementací v C09. Pro požadovaný postup použij [zadání C08](../zadani/C08_FINAL.html).
+Zkontroluj prosím [kartu CR-08](intent-and-change.md#c08--cr-08-rozhodný-čas-při-změně-stavu-rezervace) jako druhý člen týmu. Cílem je posoudit návrh a rozhodnout před implementací v C09. Pro požadovaný postup použij zadání C08 (`C08_FINAL.html`).
 
 ## Co zrevidovat
 

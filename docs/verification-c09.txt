@@ -152,3 +152,5 @@ https://github.com/tomaskirnig/SWI_2027/actions/runs/43858548614
 npm audit --omit=dev --json
 Exit code: 1
 Runtime counts: 1 moderate, 1 high, 1 critical
+
+Offline CI export (jobs and steps): docs/github-evidence-export.md

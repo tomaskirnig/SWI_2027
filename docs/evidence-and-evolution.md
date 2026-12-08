@@ -33,6 +33,7 @@ Ponecháváme knihovnu `pg` a připojení přes pool jako základ pro rezervačn
 - Implementace: [PR #3 — Persistence](https://github.com/tomaskirnig/SWI_2027/pull/3), autor `tomaskirnig`.
 - Review: [schválení od Theromantus](https://github.com/tomaskirnig/SWI_2027/pull/3#pullrequestreview-5221734632), 16. 9. 2026 v 10:55 UTC.
 - Integrace: `MartySagin`, 16. 9. 2026 v 11:23 UTC, merge commit `979e3e2`.
+- Offline export issue, PR a schválení pro ZIP: [github-evidence-export.md](github-evidence-export.md#1-c01-change--review-smyčka).
 
 ---
 
@@ -228,6 +229,8 @@ Odvozeno celkem 10 unit testů pokrývajících kontrakt rozhraní, větvení al
 |---|---|---|---|---|
 | **T-DD-01** | Interface Contract (`BR-01`) | Neplatný interval (`start >= end`) je okamžitě odmítnut bez DB. | Unit | `INVALID_INTERVAL` při obrácených časech. |
 | **T-DD-02** | Algorithm Branch (`BR-03`) | Časový předstih < 15 minut před začátkem je odmítnut. | Unit | `LEAD_TIME_VIOLATION` při potvrzení 14 min před začátkem. |
+| **T-DD-02B** | Boundary (`BR-03` / C06 `D4`) | Přesně 15 minut před začátkem (`start - 15 min`) projde. | Unit | Úspěšné potvrzení do `CONFIRMED` přesně na hranici 15 min. |
+| **T-DD-02C** | Boundary (`BR-03` / C06 `D4`) | O 1 ms po lhůtě (`start - 15 min + 1 ms`) je odmítnuto. | Unit | `LEAD_TIME_VIOLATION` o 1 ms za hranicí. |
 | **T-DD-03** | Failure Behavior | Neaktivní křeček nesmí být potvrzen. | Unit | `HAMSTER_INACTIVE` pro křečka Spávka (`isActive = false`). |
 | **T-DD-04A** | State Transition (`BR-05`) | Běžný křeček přejde přímo do stavu `CONFIRMED`. | Unit | `ferda` bez nutnosti schválení &rarr; `CONFIRMED`. |
 | **T-DD-04B** | State Transition (`BR-05`) | Křeček s dohledem přejde do stavu `PENDING_APPROVAL`. | Unit | `archimedes` vyžadující dohled &rarr; `PENDING_APPROVAL`. |
@@ -251,7 +254,8 @@ Odvozeno celkem 10 unit testů pokrývajících kontrakt rozhraní, větvení al
 
 ### 4. Unit / Component tests executed
 - **Příkaz:** `npm run test:unit` (`tsx src/domain.test.ts`)
-- **Výsledek:** `10 PASS`, `0 FAIL` (100% úspěšnost).
+- **Výsledek (původní C05):** `10 PASS`, `0 FAIL` (100% úspěšnost).
+- **Aktualizace před C12 (C06 `D4`):** doplněny 2 hraniční testy `T-DD-02B` a `T-DD-02C`, nový běh `12 PASS`, `0 FAIL`.
 - **Prostředí:** čistý in-memory běh bez databáze.
 
 ### 5. Design ↔ Implementation consistency matrix
@@ -275,11 +279,11 @@ Odvozeno celkem 10 unit testů pokrývajících kontrakt rozhraní, větvení al
 
 ### C05 Commit/tag
 
-Původní implementace C05: `21f85bd0694ac355da76d3a762651acba81613ba`. Dnešní opravy jsou lokální pracovní změny nad mainem `d8ed26feb8c19d73bc4320d5c24b082054b09632`, nikoli nový commit.
+Původní implementace C05: `21f85bd0694ac355da76d3a762651acba81613ba`. Opravy z 22. 10. 2026 byly následně uloženy do commitu `996e9be8880187314e14d294c6fcc11974b50556` (C06 assessed baseline).
 
 ## Ověření oprav 22. 10. 2026
 
-**Verze:** main `d8ed26feb8c19d73bc4320d5c24b082054b09632` + lokální opravy z této kontroly. Přesnou podobu změněných zdrojů identifikuje [manifest](verification-2026-10-22.json). Změny nebyly commitnuté ani pushnuté.
+**Verze:** historický snapshot nad mainem `d8ed26feb8c19d73bc4320d5c24b082054b09632` s lokálními opravami dle [manifestu](verification-2026-10-22.json), následně commitnutými jako `996e9be8880187314e14d294c6fcc11974b50556`.
 
 **Prostředí:** Windows, Node.js 22.14.0, samostatná lokální PostgreSQL 17.11; nepoužita sdílená Supabase. Testy mažou rezervace a outbox, proto patří výhradně do oddělené testovací DB.
 
@@ -311,6 +315,7 @@ Původní implementace C05: `21f85bd0694ac355da76d3a762651acba81613ba`. Dnešní
 
 - Hodnocený commit: `996e9be8880187314e14d294c6fcc11974b50556`.
 - Hodnotící tým: Deadlock. Přijatý checklist a nálezy: [Hodnoceni_C06_Kreckomat v5.md](../Hodnoceni_C06_Kreckomat%20v5.md).
+- Vlastní C06 hodnocení druhého týmu (tým Křečkomat, 20. 10. 2026, původní nevalidovaný draft z commitu `cf9eaa7`): [C06-assessment-other-team.md](C06-assessment-other-team.md).
 - Kontrola vlastníků proběhla nad checkoutem `98a8a9a0fa9bfa98d54a1ec18e47cb3323fb88d3`; porovnání s hodnoceným commitem neukázalo změny v `src`, `public`, `docs`, `README.md` ani `package.json` před doplněním této reakce.
 
 ### Verified findings
@@ -344,9 +349,21 @@ Následující opravy jsou plánované; v rámci owner review byla doplněna dok
 - Dočasné ověřovací kontroly nejsou součástí trvalé testové sady. Build a databázové integrační sady nebyly při owner review opakovány; výše uvedené výsledky z 22. 10. 2026 jsou historickou evidencí.
 - Podklady C03 použité pro posouzení F3: `SWI_C03_PartA_Tuesday_students_bilingual_v8.html` a `SWI_C03_students_bilingual_v10.html`. Závěr N/A vychází z jejich obsahu a pravidla C06 nehodnotit nezadané požadavky.
 
+## C07 — Část A: Technical Design Review
+
+**Reporting baseline:** `c39d54feda198c78c1b330ce3008f2eb6e83ae97` (16. 11. 2026). **C06 assessed baseline:** `996e9be8880187314e14d294c6fcc11974b50556`. Související 6-slidový Status Report (Část C) se stejným reporting baseline je uložen v [C07-project-status.pptx](C07-project-status.pptx).
+
+Níže uvedená argumentační linie sleduje vybranou operaci `OP-03 Confirm Reservation` od požadavků přes architekturu a detailní návrh k testům a vypořádání nálezů C06:
+
+1. **Scope & accepted behavior:** Univerzitní rezervační doména školních křečků s rolemi `Student` a `Správce křečka`. Vybraná operace `OP-03 Confirm Reservation` (`REQ-05`–`REQ-07`) vynucuje exkluzivitu křečka (`BR-02`), 15min předstih (`BR-03`) a denní limit 30 min v `Europe/Prague` (`BR-04`); rozšíření v0.2 přidává mezistav `PENDING_APPROVAL`, `OP-05` a `OP-06`. Zdroje: [reservation-specification.md](reservation-specification.md#op-03--confirm-reservation--potvrdit-rezervaci), [DIAGRAMS.md](../DIAGRAMS.md#21-aktualizovaný-stavový-diagram-životního-cyklu-v02).
+2. **Architecture:** Přechod z AS-IS k TO-BE řeší drivery souběhu, zpožděného schválení, spolehlivého outboxu a oddělení SQL od domény. `ADR-01` volí in-process modulární rozhraní se schedulerem expirací a perzistencí v `IReservationRepository` (`src/repository.ts`). Zdroje: [architecture-and-decisions.md](architecture-and-decisions.md#adr-01--umístění-a-vlastnictví-delayed-approval-workflow-a-časovače-expirací) (pohledy G1–G4, H1–H2), architektonické testy `ARCH-01..04 PASS` ([src/arch.test.ts](../src/arch.test.ts)).
+3. **Detailed Design:** Jednotka `IConfirmationPolicy` / `ConfirmationPolicy` v [src/domain.ts](../src/domain.ts) realizuje 7krokový čistý deterministický kontrakt (`evaluate`): validita intervalu → předstih 15 min → aktivita křečka → stav `DRAFT` → kolize slotů → denní limit v `Europe/Prague` → cílový stav (`CONFIRMED` / `PENDING_APPROVAL`). Zdroj: [C05 Detailed Design](architecture-and-decisions.md#c05-detailed-design).
+4. **Verification & Evidence (stav k reporting baseline `c39d54f`):** Pozitivní průchody (`V-11`, `T-DD-04A/B`, `T-DD-05B`, `R-01`) i negativní/hraniční případy (`V-12..V-15B`, `T-DD-01..07`, `R-02..R-07`) prošly v `npm run verify` (`30 + 7 PASS`) a `npm test` (`10 unit + 4 arch PASS`). Samostatná metrika C04 je `N/A` (nebyla zadána, viz C06 `F3`).
+5. **C06 Findings & Engineering Decision:** Přechod z baseline `996e9be` na `c39d54f` a následné opravy: `F1` (`ACCEPT` → vyřešeno v CR-08 a C09 commitem `58d97bd`), `F2` (`ACCEPT` → opraveno v `public/index.html` + `src/ui-limit.test.ts` před C12), `D4` (`ACCEPT` → doplněno `T-DD-02B/C` v `src/domain.test.ts` před C12), `F3` (`REJECT` — C04 nezadána).
+
 ## Registr rizik C07/C08
 
-**Stav k 16. 11. 2026.** Výchozí verze tohoto záznamu je `main` na commitu `c39d54feda198c78c1b330ce3008f2eb6e83ae97`. Nálezy C06 se nadále vztahují k hodnocenému commitu `996e9be8880187314e14d294c6fcc11974b50556`. Záznam doplňuje [část B zadání C07](../zadani/SWI_C07_C08_Assignment_CZ_EN_FINAL.html).
+**Stav k 16. 11. 2026 (baseline `c39d54f`).** Výchozí verze tohoto záznamu je `main` na commitu `c39d54feda198c78c1b330ce3008f2eb6e83ae97`. Nálezy C06 se nadále vztahují k hodnocenému commitu `996e9be8880187314e14d294c6fcc11974b50556`. Záznam doplňuje část B zadání C07 (`SWI_C07_C08_Assignment_CZ_EN_FINAL.html`). **Aktualizace po C09/C10 a uzavření F2/D4 (8. 12. 2026):** níže jsou doplněny reálné důkazy a vyhodnocená reziduální rizika.
 
 Pravděpodobnost **L** i dopad **I** mají stupnici 1 (nízký), 2 (střední), 3 (vysoký). Priorita je součin L × I podle zadání: 1–2 LOW, 3–4 MEDIUM, 6–9 HIGH. Počáteční a očekávané hodnoty jsou odhady. Skutečné zbytkové riziko se vyhodnotí až po provedení opatření a kontrole důkazů. Vlastníci a termíny níže jsou návrhy k potvrzení týmem. Kde je známá návaznost na další výstup, termín je vyjádřený projektovým krokem.
 
@@ -354,9 +371,9 @@ Pravděpodobnost **L** i dopad **I** mají stupnici 1 (nízký), 2 (střední), 
 
 | Položka | Stav | Navržený vlastník a termín | Důkaz pro uzavření |
 |---|---|---|---|
-| F1 – zastaralý čas při rozhodnutí | Otevřeno, oprava přijata | Martin Kalus, reprodukce před rozhodnutím C08 a důkaz opravy před rozhodnutím o vydání C09, pokud tým F1 zvolí pro C08. | Confirm a Decide při překročení lhůty během skutečného čekání na zámek požadavek odmítnou. Samostatné čtení DB potvrdí původní stav rezervace a nezměněný outbox. Stejný vzor se prověří u Cancel. |
-| F2 – nesprávný výpočet denního limitu ve webu | Otevřeno, oprava přijata | Tomáš Kirnig, navržený interní termín opravy a ověření 27. 11. 2026 v samostatné změně. | Regrese s `PENDING_APPROVAL`, odlišným UTC a pražským datem a intervalem přes půlnoc. Ověřit součet i stav tlačítka ve webu, včetně platného hraničního případu. Serverová kontrola zůstává autoritativní. |
-| D4 – chybějící trvalé testy časové hranice | Otevřeno, doplnění testů přijato | Tomáš Kirnig, před regresním během C09. | V běžné sadě `npm run test:unit` projde povolený případ přesně 15 minut před začátkem a očekávané odmítnutí o 1 ms později. |
+| F1 – zastaralý čas při rozhodnutí | **Uzavřeno** (C09 `58d97bd` / `5efd96f`) | Martin Kalus (reprodukce 16. 11. 2026, oprava a review 18. 11. 2026). | Confirm, Decide i Cancel vyhodnocují čas po získání zámků. `TC-C08-01/02`, `AC-01..05` (`decision-deadline.test.ts`), `check:c09` a CI `43858548614` PASS s nezávislým DB čtením. |
+| F2 – nesprávný výpočet denního limitu ve webu | **Uzavřeno před C12** | Tomáš Kirnig (opraveno a otestováno před C12). | `public/index.html` započítává `CONFIRMED` + `PENDING_APPROVAL` v `Europe/Prague` přes půlnoc; `npm run test:ui` (`T-UI-01..04` v `src/ui-limit.test.ts`) PASS. Serverová kontrola `BR-04` zůstává autoritativní. |
+| D4 – chybějící trvalé testy časové hranice | **Uzavřeno před C12** | Tomáš Kirnig (doplněno před C12). | `npm run test:unit` (`src/domain.test.ts`) obsahuje `T-DD-02B` (`-15 min` → `CONFIRMED`) a `T-DD-02C` (`-15 min + 1 ms` → `LEAD_TIME_VIOLATION`), `12 PASS / 0 FAIL`. |
 
 Podrobnosti a zdroje k těmto akcím jsou v [posouzení C06](#c06-internal-evidence-assessment).
 
@@ -367,9 +384,9 @@ Podrobnosti a zdroje k těmto akcím jsou v [posouzení C06](#c06-internal-evide
 - **Počáteční riziko** L=2, protože cesta se zámkem existuje a scénář byl reprodukován se simulovaným čekáním. I=3, protože jde o neplatnou změnu trvalého stavu. **HIGH (6)**.
 - **Strategie** MITIGATE. Opravit časové rozhodnutí ve skutečných cestách a pokrýt souběh regresí.
 - **Opatření, vlastník, termín** Martin Kalus. Před rozhodnutím C08 ověřit případ na výchozí verzi, pokud tým vybere F1. Před vydáním verze s opravou prověřit Confirm, Decide a obdobný vzor u Cancel.
-- **Důkaz účinnosti a stav** Plánováno. Po zavedení opatření uložit výsledek testu na izolované PostgreSQL, který doloží skutečné čekání na zámek, správné odmítnutí po lhůtě a samostatným čtením ověří stav rezervace a outbox. Přidat kontrolní průchod před lhůtou.
+- **Důkaz účinnosti a stav** **OVĚŘENO — ZMÍRNĚNO (C09).** Původně plánováno; po přijetí CR-08 a integraci commitu `58d97bd` prošly testy proti izolované PostgreSQL: `TC-C08-01`, `TC-C08-02` (čekání na `transactionid` zámku přes lhůtu → HTTP `400`, stav `DRAFT`, `outbox=0`), `src/decision-deadline.test.ts` (Confirm, Approve/Reject se zámkem křečka, Cancel se zámkem rezervace), celý `npm run check:c09` a CI běh `43858548614`.
 - **Očekávané reziduální riziko** L=1, I=3, **MEDIUM (3)**. Oprava a regrese sníží pravděpodobnost, případný chybný zápis zůstane závažný.
-- **Skutečné reziduální riziko** `NOT VERIFIED`.
+- **Skutečné reziduální riziko** **L=1, I=3, MEDIUM (3)** *(k 16. 11. `NOT VERIFIED`; po C09 review `5efd96f` potvrzeno `VERIFIED - MITIGATED`)*.
 - **Přijetí reziduálního rizika** Tým Křečkomat po průchodu uvedené regrese a kontrole všech dotčených časových rozhodnutí.
 - **Monitoring a reakce** Znovu posoudit při změně zámků nebo práce s časem a před rozhodnutím o vydání. Pokud pozdní operace uspěje nebo se změní DB stav či outbox, nález zůstává otevřený a vydání opravy je `HOLD`.
 
@@ -380,9 +397,9 @@ Podrobnosti a zdroje k těmto akcím jsou v [posouzení C06](#c06-internal-evide
 - **Počáteční riziko** L=2, protože spojení s externí DB je reálná závislost. I=3, protože bez DB nelze ověřit rezervaci ani její uložený stav. **HIGH (6)**.
 - **Strategie** MITIGATE. Připravit izolovanou alternativu a ověřit reakci na poruchu i návrat spojení.
 - **Opatření, vlastník, termín** Dennis Carnevale. Před provozními pokusy C10 připravit samostatnou testovací PostgreSQL a postup obnovy. Před uzavřením C10 provést simulaci výpadku a následný pokus po obnově.
-- **Důkaz účinnosti a stav** Plánováno. Zapsat reakci operace a relevantní log, ověřit uložený stav po obnově a provést další běžnou operaci.
+- **Důkaz účinnosti a stav** **OVĚŘENO — ZMÍRNĚNO (C10).** Původně plánováno; 18. 11. 2026 na commitu `ce83c5b` ([C10 evidence](#c10-provozní-situace-a-logy)) simulován výpadek `pg_ctl stop -m fast` → Confirm vrátil HTTP `500` a zapsal diagnostický JSON log (`ECONNREFUSED`), po obnově DB samostatné SQL potvrdilo nezměněný `DRAFT` (`outbox=0`) a opakovaný Confirm uspěl s `200` (`CONFIRMED`, `outbox=1`).
 - **Očekávané reziduální riziko** L=2, I=2, **MEDIUM (4)**. Záložní prostředí a ověřená obnova omezí dopad výpadku na práci týmu.
-- **Skutečné reziduální riziko** `NOT VERIFIED`.
+- **Skutečné reziduální riziko** **L=2, I=2, MEDIUM (4)** *(k 16. 11. `NOT VERIFIED`; po C10 `9ce0921` ověřeno)*.
 - **Přijetí reziduálního rizika** Tým Křečkomat po úspěšném pokusu C10 a ověření, že izolovanou alternativu lze znovu spustit podle návodu.
 - **Monitoring a reakce** Zkontrolovat spojení před integračním během a po změně konfigurace. Při selhání použít izolovanou DB. Před případným opakováním zápisu s neznámým výsledkem nejprve prověřit stav dat. Další kontrola při uzavírání C10.
 
@@ -393,22 +410,22 @@ Podrobnosti a zdroje k těmto akcím jsou v [posouzení C06](#c06-internal-evide
 - **Počáteční riziko** L=2, protože je více variant nastavení a chybí doložený čistý běh druhým členem pro C09. I=3, protože bez reprodukce chybí podstatný důkaz pro rozhodnutí o vydání. **HIGH (6)**.
 - **Strategie** MITIGATE. Nechat druhého člena ověřit celý postup jen podle verzovaných instrukcí.
 - **Opatření, vlastník, termín** Petr Gála. Před rozhodnutím C09 provést čistý checkout kandidáta, instalaci podle lockfilu, build, testy s izolovanou DB a kontrolní spuštění. Zapsat runtime, kroky přípravy schématu a netajnou konfiguraci.
-- **Důkaz účinnosti a stav** Plánováno. V evidenci C09 uložit testovaný commit, prostředí, příkazy, výsledky a log. Pokud chybí krok v návodu, doplnit jej a čistý pokus zopakovat.
+- **Důkaz účinnosti a stav** **OVĚŘENO — ZMÍRNĚNO (C09).** Původně plánováno; 18. 11. 2026 provedl Tomáš Kirnig nezávislý čistý checkout (`git clone`, `git checkout 9ce0921`, `npm ci`, `npm run check:c09 -- 55440`, smoke `npm start`) na Ubuntu 26.04.1 LTS s PostgreSQL 18.6 ([CI a vydání](#ci-a-vydání)), doplněno CI workflow `.github/workflows/c09.yml` (`run 43858548614` `success`).
 - **Očekávané reziduální riziko** L=1, I=3, **MEDIUM (3)**. Ověřený návod sníží pravděpodobnost skrytého lokálního předpokladu, neúspěšná reprodukce vydání dál ovlivní.
-- **Skutečné reziduální riziko** `NOT VERIFIED`.
+- **Skutečné reziduální riziko** **L=1, I=3, MEDIUM (3)** *(k 16. 11. `NOT VERIFIED`; po čistém checkoutu `5efd96f` ověřeno)*.
 - **Přijetí reziduálního rizika** Tým Křečkomat po úspěšném čistém běhu druhého člena a uložení reprodukovatelného postupu.
 - **Monitoring a reakce** Znovu ověřit při změně lockfilu, runtime, konfigurace nebo schématu. Pokud checkout potřebuje nezdokumentovanou ruční úpravu, zaznamenat překážku a odložit vydání do opravy a opakování pokusu. Další kontrola před rozhodnutím C09.
 
 ### R-04 Pozdní integrace může odsunout předání C09
 
 - **Kategorie** Schedule / Integration.
-- **Popis rizika** [C09](../zadani/C09_ZADANI_CZ_EN_PODROBNE.html) závisí na posouzené změně z [C08](../zadani/C08_FINAL.html) a nové výstupy zatím nejsou doložené → pokud se řešení spojí až při předání, může se pozdě ukázat nesoulad s akceptačními podmínkami → týmu zbude málo času na opravu a opakování integračních testů.
+- **Popis rizika** C09 (`C09_ZADANI_CZ_EN_PODROBNE.html`) závisí na posouzené změně z C08 (`C08_FINAL.html`) a nové výstupy zatím nejsou doložené → pokud se řešení spojí až při předání, může se pozdě ukázat nesoulad s akceptačními podmínkami → týmu zbude málo času na opravu a opakování integračních testů.
 - **Počáteční riziko** L=2, protože karta změny, její review a nový integrační důkaz jsou navazující otevřené kroky. I=2, protože zpoždění je možné zmírnit včasným omezením rozsahu a přeplánováním. **MEDIUM (4)**.
 - **Strategie** MITIGATE. Držet se jedné změny a naplánovat kontrolní integrační běh před předáním.
 - **Opatření, vlastník, termín** Tomáš Kirnig. Před schválením C08 domluvit vlastníka a druhého člena pro review. Při předání do C09 domluvit termín prvního integračního běhu s rezervou na opravu.
-- **Důkaz účinnosti a stav** Plánováno. Posouzená karta C08 s rozsahem a testy, datovaný výsledek prvního integračního běhu před předáním a záznam o vypořádání případných selhání.
+- **Důkaz účinnosti a stav** **OVĚŘENO — UZAVŘENO (C08/C09).** Původně plánováno; peer review CR-08 zapsáno v `ec56781`, integrace `58d97bd`, CI `43858548614` i nezávislý checkout a review v `5efd96f` proběhly bez zpoždění.
 - **Očekávané reziduální riziko** L=1, I=2, **LOW (2)**. Včasný běh dává prostor reagovat na zjištěné problémy.
-- **Skutečné reziduální riziko** `NOT VERIFIED`.
+- **Skutečné reziduální riziko** **L=1, I=2, LOW (2)** *(k 16. 11. `NOT VERIFIED`; po C09 `5efd96f` uzavřeno)*.
 - **Přijetí reziduálního rizika** Tým Křečkomat po review rozsahu a po integračním běhu, který nechal prostor na případnou opravu a ověření.
 - **Monitoring a reakce** Kontrola při předání C08 → C09 a po prvním integračním běhu. Pokud při předání chybí posouzená karta nebo běh selže, znovu odhadnout termín a omezit práci na schválenou změnu a její ověření. Ostatní otevřené akce ponechat v plánu.
 
@@ -472,7 +489,7 @@ Integrační hranice je HTTP → aplikační transakce → PostgreSQL. Testy zá
 
 ### CI a vydání
 
-- **Automatizace.** [Workflow C09](../.github/workflows/c09.yml) používá čistý checkout, `npm ci`, Node.js 22.14.0 a samostatnou službu PostgreSQL 17.11. Na push a pull request spouští stejný `check:c09`. Lokální výsledek je ve výše uvedeném logu. [Běh GitHub Actions 43858548614](https://github.com/tomaskirnig/SWI_2027/actions/runs/43858548614) pro `72bcb1727df09053148f2d8c2ec1f6840cda5336` skončil `success`.
+- **Automatizace.** [Workflow C09](../.github/workflows/c09.yml) používá čistý checkout, `npm ci`, Node.js 22.14.0 a samostatnou službu PostgreSQL 17.11. Na push a pull request spouští stejný `check:c09`. Lokální výsledek je ve výše uvedeném logu. [Běh GitHub Actions 43858548614](https://github.com/tomaskirnig/SWI_2027/actions/runs/43858548614) pro `72bcb1727df09053148f2d8c2ec1f6840cda5336` skončil `success` ([offline CI/PR export](github-evidence-export.md#3-github-actions-ci--run-43858548614)).
 - **Kandidát RC1.** Artefakt `Kreckomat-C09-RC1.zip` má SHA-256 `89b1000858421ae4c053326755882ccd26bfcd3a071053f857c4a710eb187951`. Obsahuje sestavený runtime v `dist/`, statický frontend a oba npm manifesty. `dist/index.js` z ověřeného sestavení má SHA-256 `2a1b8a31362f41d7c06f4b57580785f75700acefeb58c265220352543959a327`. Lockfile má SHA-256 `296f77cb77325c2138e4f2cba006035a6b17381c1482e5a830eacf570ac44917`.
 - **Schéma a konfigurace.** Schéma z [repository](../src/repository.ts) se inicializuje při startu bez nové migrace. Testovací konfigurace je lokální `127.0.0.1`, role `swi_c08`, DB `swi_c08_f1` a `DB_SSL=false` v izolované instanci. Návrat aplikace na původní kód obnoví původní chybu časového rozhodnutí a automaticky nevrátí už uložené rezervace ani oznámení. Případnou obnovu dat je potřeba posoudit zvlášť.
 - **Nezávislý code review a čistý checkout.** `DONE`. Tomáš Kirnig, 18. 11. 2026. Zrevidován diff commitu After (`58d97bd`) a následné provozní opravy logování (`ce83c5b`) proti AC-01 až AC-05. Potvrzeno korektní pořadí získávání zámků: u Confirm a Decide se čas vyhodnocuje až po zámku rezervace i křečka (`findHamsterByIdForUpdate`), u Cancel je zachována předřazená idempotence pro již zrušené rezervace. Čistý checkout byl proveden do nového odděleného adresáře na commitu `9ce0921` v prostředí Ubuntu 26.04.1 LTS, Node.js v22.22.1, npm 10.9.2 a PostgreSQL 18.6 na portu 55440. Postup: `git clone`, `git checkout 9ce0921`, `npm ci`, vytvoření prázdné DB `swi_c08_f1` s rolí `swi_c08` a spuštění `npm run check:c09 -- 55440`. Všech 5 fází (TC-C08-01/02, build, unit + arch testy, baseline + regrese a testy rozhodného času na reálných PostgreSQL zámcích) proběhlo s výsledkem PASS a exit kódem 0. Následný smoke test produkčního startu (`npm start`) ověřil `GET /api` (`status: ok`) a `GET /api/hamsters` (katalog křečků). Žádné blockery nebyly nalezeny.
@@ -530,10 +547,17 @@ Pro diagnostiku mají hodnotu technické chyby a start služby. Z logu výpadku 
 
 **Interní protokol** A1 začíná volným termínem. A2 pracuje s předem potvrzeným samostatným ID a lze ji provést nezávisle na A1. Začít měřit po předání karty, skončit po oznámení výsledku nebo po 5 minutách. Zapsat důležité kroky, zaváhání, chyby, spontánní opravy a přesné znění každé nápovědy. Moderátor může zopakovat zadání. Pokud musí ukázat konkrétní krok, zapíše dokončení s pomocí.
 
-| Úloha | Předem stanovené dokončení | Co vyplnit až při provedení |
-|---|---|---|
-| A1 | Jana má pro Ferdu přesný interval ve stavu `CONFIRMED` a správně uvede, že může s návštěvou počítat. | Kód účastníka, čas, kroky, chyby, pomoc, výrok, ID a skutečný stav, interpretace. `NOT RUN`. |
-| A2 | Původní ID je `CANCELLED`, termín je znovu dostupný a účastník správně popíše výsledek. | Kód účastníka, čas, kroky, chyby, pomoc, výrok, ID a dostupnost, interpretace. `NOT RUN`. |
+| Úloha | Předem stanovené dokončení (interní) |
+|---|---|
+| A1 | Jana má pro Ferdu přesný interval ve stavu `CONFIRMED` a správně uvede, že může s návštěvou počítat. |
+| A2 | Původní ID je `CANCELLED`, termín je znovu dostupný a účastník správně popíše výsledek. |
+
+**Strukturovaný pozorovací formulář (vyplní moderátor při C12):**
+
+| Úloha | Účastník | Čas (s) | Kroky a zaváhání | Chyby / pomoc | Výrok účastníka | ID + API readback | Shoda / rozpor |
+|---|---|---|---|---|---|---|---|
+| A1 | `P1` | `NOT RUN` | `NOT RUN` | `NOT RUN` | `NOT RUN` | `NOT RUN` | `NOT RUN` |
+| A2 | `P1` | `NOT RUN` | `NOT RUN` | `NOT RUN` | `NOT RUN` | `NOT RUN` | `NOT RUN` |
 
 **Interpretace a limit** Samostatné dokončení vyžaduje splnění kritéria bez nápovědy ke konkrétnímu kroku. Pokud účastník odejde s návrhem `DRAFT` a myslí si, že je rezervováno, zapíše se rozpor. Metoda ukáže, kde tento účastník zaváhal. Příčinu lze následně zkoumat otázkou, ze samotné akce ji nelze určit.
 
@@ -557,10 +581,17 @@ Pro diagnostiku mají hodnotu technické chyby a start služby. Z logu výpadku 
 
 **Validační otázka** Umožňuje systém studentovi závazně zajistit běžnou návštěvu a rozpoznat návštěvu s dohledem, u které rozhodnutí teprve přijde?
 
-| Scénář a karta pro proxy zadavatele | Předem stanovená akceptace a readback |
+**Karta pro proxy zadavatele (pouze text předávaný účastníkovi):**
+
+- **C1:** „Potřebujete zajistit návštěvu Ferdy na `T+5` od 14:00 do 14:20. Posuďte, kdy je výsledek pro studenta dostačující.“
+- **C2:** „Chcete navštívit Archimeda na `T+5` od 15:00 do 15:20. Archimedes vyžaduje dohled správce, který teď není k dispozici. Posuďte, co byste v této situaci potřebovali vědět.“
+
+**Interní očekávání a readback (pouze pro moderátora, neukazovat účastníkovi):**
+
+| Scénář | Předem stanovená akceptace a readback |
 |---|---|
-| **C1** „Potřebujete zajistit návštěvu Ferdy na `T+5` od 14:00 do 14:20. Posuďte, kdy je výsledek pro studenta dostačující.“ | Z volného termínu vznikne při dokončení `CONFIRMED` pro Janu, Ferdu a přesný interval. Zadavatel dovede z UI určit, zda si může návštěvu naplánovat. C1 se při výběru této metody skutečně provede na běžící instanci a načte se detail. |
-| **C2** „Chcete navštívit Archimeda na `T+5` od 15:00 do 15:20. Archimedes vyžaduje dohled správce, který teď není k dispozici. Posuďte, co byste v této situaci potřebovali vědět.“ | Žádost Jany má `PENDING_APPROVAL` a termín je dočasně nedostupný. Student rozpozná, že má čekat na rozhodnutí. Pokud se C2 provede, tým ověří detail i dostupnost. |
+| **C1** | Z volného termínu vznikne při dokončení `CONFIRMED` pro Janu, Ferdu a přesný interval. Zadavatel dovede z UI určit, zda si může návštěvu naplánovat. C1 se při výběru této metody skutečně provede na běžící instanci a načte se detail. |
+| **C2** | Žádost Jany má `PENDING_APPROVAL` a termín je dočasně nedostupný. Student rozpozná, že má čekat na rozhodnutí. Pokud se C2 provede, tým ověří detail i dostupnost. |
 
 **Otázky k vhodnosti** „Jaké rozhodnutí může student podle toho, co vidí, udělat?“, „Která informace vám pro jeho situaci chybí?“ a „Za jakých okolností by pro vás tento postup nebyl přijatelný?“
 

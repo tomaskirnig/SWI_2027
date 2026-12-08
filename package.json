@@ -11,7 +11,8 @@
     "verify:regression": "tsx src/regression.test.ts",
     "test:unit": "tsx src/domain.test.ts",
     "test:arch": "tsx src/arch.test.ts",
-    "test": "npm run test:unit && npm run test:arch",
+    "test:ui": "tsx src/ui-limit.test.ts",
+    "test": "npm run test:unit && npm run test:arch && npm run test:ui",
     "check:c09": "node scripts/check-c09.cjs",
     "spike": "tsc && node dist/spike.js"
   },

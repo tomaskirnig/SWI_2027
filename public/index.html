@@ -2097,22 +2097,26 @@
           btnInstant.disabled = true;
         }
 
-        // Calculate student's used minutes on this date for this hamster
-        const confirmedMinutesUsed = calculateUsedMinutesForDay(currentUserId, selectedHamsterId, interval.dateStr);
-        const totalWithCurrent = confirmedMinutesUsed + interval.duration;
+        // Výpočet denního limitu v pásmu Europe/Prague (CONFIRMED + PENDING_APPROVAL, včetně přechodu přes půlnoc)
+        const limitInfo = evaluateDailyLimitForInterval(
+          currentUserId,
+          selectedHamsterId,
+          interval.start,
+          interval.end
+        );
 
-        meterLabel.textContent = `Denní limit na ${formatDatePretty(interval.dateStr)}`;
-        meterText.textContent = `${confirmedMinutesUsed} min z 30 min vyčerpáno`;
+        meterLabel.textContent = `Denní limit na ${formatDatePretty(limitInfo.focusDay)}`;
+        meterText.textContent = `${limitInfo.usedOnFocusDay} min z 30 min vyčerpáno`;
 
-        const percent = Math.min(100, Math.round((confirmedMinutesUsed / 30) * 100));
+        const percent = Math.min(100, Math.round((limitInfo.usedOnFocusDay / 30) * 100));
         meterFill.style.width = `${percent}%`;
         
         meterFill.className = 'limit-meter-fill';
-        if (totalWithCurrent > 30) {
+        if (limitInfo.exceeded) {
           meterFill.classList.add('exceeded');
           statusBox.innerHTML = `<span class="dot dot-inactive" style="background:var(--rose)"></span><span style="color:var(--rose)">Překročen denní limit 30 min</span>`;
           btnInstant.disabled = true;
-        } else if (confirmedMinutesUsed >= 15) {
+        } else if (limitInfo.usedOnFocusDay >= 15) {
           meterFill.classList.add('near-limit');
         }
 
@@ -2121,21 +2125,77 @@
       }
     }
 
-    function calculateUsedMinutesForDay(userId, hamsterId, dateStr) {
-      if (!myReservations || myReservations.length === 0) return 0;
-      let totalMs = 0;
-      for (const r of myReservations) {
-        if (r.user_id === userId && r.hamster_id === hamsterId && r.status === 'CONFIRMED') {
-          const rDate = r.start_time.split('T')[0];
-          if (rDate === dateStr) {
-            const start = new Date(r.start_time).getTime();
-            const end = new Date(r.end_time).getTime();
-            totalMs += (end - start);
+    // === DAILY_LIMIT_HELPERS_START ===
+    const DAILY_LIMIT_MINUTES = 30;
+    const pragueDateFormatter = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Europe/Prague',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    });
+
+    function getPragueDateString(date) {
+      return pragueDateFormatter.format(date);
+    }
+
+    function calculateMinutesPerDayPrague(start, end) {
+      const result = new Map();
+      let currentMs = start.getTime();
+      const endMs = end.getTime();
+      if (isNaN(currentMs) || isNaN(endMs) || currentMs >= endMs) return result;
+
+      while (currentMs < endMs) {
+        const dayStr = getPragueDateString(new Date(currentMs));
+        const nextMinuteBoundary = (Math.floor(currentMs / 60000) + 1) * 60000;
+        const stepEnd = Math.min(nextMinuteBoundary, endMs);
+        const mins = (stepEnd - currentMs) / 60000;
+        result.set(dayStr, (result.get(dayStr) || 0) + mins);
+        currentMs = stepEnd;
+      }
+      return result;
+    }
+
+    function calculateUsedMinutesPerDay(userId, hamsterId, reservationsList = myReservations) {
+      const totals = new Map();
+      if (!reservationsList || reservationsList.length === 0) return totals;
+
+      for (const r of reservationsList) {
+        if (
+          r.user_id === userId &&
+          r.hamster_id === hamsterId &&
+          (r.status === 'CONFIRMED' || r.status === 'PENDING_APPROVAL')
+        ) {
+          const perDay = calculateMinutesPerDayPrague(new Date(r.start_time), new Date(r.end_time));
+          for (const [day, mins] of perDay.entries()) {
+            totals.set(day, (totals.get(day) || 0) + mins);
           }
         }
       }
-      return Math.round(totalMs / (60 * 1000));
+      return totals;
     }
+
+    function evaluateDailyLimitForInterval(userId, hamsterId, start, end, reservationsList = myReservations) {
+      const usedMap = calculateUsedMinutesPerDay(userId, hamsterId, reservationsList);
+      const reqMap = calculateMinutesPerDayPrague(start, end);
+
+      let exceeded = false;
+      let focusDay = getPragueDateString(start);
+      for (const [day, reqMins] of reqMap.entries()) {
+        if ((usedMap.get(day) || 0) + reqMins > DAILY_LIMIT_MINUTES) {
+          exceeded = true;
+          focusDay = day;
+          break;
+        }
+      }
+
+      return {
+        exceeded,
+        focusDay,
+        usedOnFocusDay: Math.round(usedMap.get(focusDay) || 0),
+        requestedOnFocusDay: Math.round(reqMap.get(focusDay) || 0),
+      };
+    }
+    // === DAILY_LIMIT_HELPERS_END ===
 
     // Human-friendly translations for domain messages
     function translateConflictReason(reason) {
@@ -2630,11 +2690,11 @@
         const isToday = dateObj.getTime() === today.getTime();
         const isSelected = dateStr === selectedDateStr;
 
-        // Filter active / pending reservations for this hamster on this day
+        // Filter active / pending reservations for this hamster on this Prague calendar day
         const dayReservations = allReservationsCache.filter(r => {
           if (r.hamster_id !== selectedHamsterId) return false;
           if (r.status !== 'CONFIRMED' && r.status !== 'PENDING_APPROVAL') return false;
-          const rDateStr = r.start_time.split('T')[0];
+          const rDateStr = getPragueDateString(new Date(r.start_time));
           return rDateStr === dateStr;
         }).sort((a, b) => new Date(a.start_time).getTime() - new Date(b.start_time).getTime());
 

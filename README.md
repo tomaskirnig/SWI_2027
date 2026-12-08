@@ -8,18 +8,21 @@ Název týmu: **Křečkomat**
 
 Členové:
 
-- Martin Kalus
-- Tomáš Kirnig
-- Petr Gála
-- Dennis Carnevale
+- Martin Kalus (`KAL0326`)
+- Tomáš Kirnig (`KIR0041`)
+- Petr Gála (`GAL0195`)
+- Dennis Carnevale (`CAR0091`)
 
 Společný repozitář: [tomaskirnig/SWI_2027](https://github.com/tomaskirnig/SWI_2027).
 
 ## Struktura repozitáře
 
-- `docs/` - Dokumentace projektu (specifikace C02, architektura, diagramy, evidence a rozhodnutí)
+- `docs/` - Dokumentace projektu (specifikace C02, architektura, evidence a rozhodnutí, status report a offline exporty CI/PR)
+- `DIAGRAMS.md` - Mermaid diagramy systému Křečkomat (v kořeni repozitáře)
 - `src/` - Backend aplikace v TypeScriptu (doménová logika, transakce, Express REST API)
 - `public/` - Webový frontend aplikace (Warm Minimalist rozhraní pro studenty i správce)
+- `scripts/` - Verifikační skripty pro C08/C09 (`verify-c08-f1.cjs`, `check-c09.cjs`)
+- `.github/workflows/c09.yml` - Automatizovaný CI workflow pro C09 nad izolovanou PostgreSQL
 
 ## Požadavky
 
@@ -76,8 +79,11 @@ Všechny klíčové příkazy jsou definovány v `package.json`:
 | `npm start` | **Produkční start** zkompilovaného serveru z `dist/index.js`. |
 | `npm run spike` | **Engineering Spike (C01)** — rychlé ověření spojení s PostgreSQL a zápisu/čtení testovací rezervace. |
 | `npm run verify` | **Automatizované ověření C02** — spustí 30 scénářů baseline a 7 regresních scénářů nad oddělenou PostgreSQL. |
-| `npm run test:unit` | **Unit testy Detailed Designu (C05)** — 10 izolovaných unit testů v paměti ověřujících kontrakt `IConfirmationPolicy`. |
+| `npm test` | **Kompletní rychlá sada** — spustí postupně `test:unit`, `test:arch` a `test:ui` bez databáze. |
+| `npm run test:unit` | **Unit testy Detailed Designu (C05)** — 12 izolovaných unit testů v paměti ověřujících kontrakt `IConfirmationPolicy` (vč. hranic 15 min `D4`). |
 | `npm run test:arch` | **Architektonické testy (C03)** — statické ověření oddělení vrstev (4 kontroly: API a doména bez DB, kontrakt repository, služba bez SQL). |
+| `npm run test:ui` | **UI logika denního limitu (`F2`)** — 4 VM testy nad `public/index.html` (`PENDING_APPROVAL`, `Europe/Prague`, půlnoc). |
+| `npm run check:c09 -- <PORT>` | **Kompletní verifikace C09** — spustí `verify-c08-f1.cjs`, build, `npm test`, `npm run verify` a `decision-deadline.test.ts` nad izolovanou DB. |
 
 Pro samostatný běh nových regresí použijte `npm run verify:regression`. Ověřovací sady mažou rezervace a outbox v nakonfigurované databázi; používejte pouze oddělenou testovací databázi.
 
@@ -94,7 +100,7 @@ Aplikace nabízí dva plně funkční režimy přepínatelné v horní liště:
 1. **🎓 Studentský pohled:**
    - Prohlížení katalogu křečků s jejich povahou a stavem.
    - **Týdenní harmonogram obsazenosti:** Zobrazení obsazených a volných časových slotů vybraného křečka s plynulým scrollováním při více rezervacích v jednom dni.
-   - **Rezervační panel:** Výběr data a času s rychlými čipy, živá kontrola dostupnosti a vizuální ukazatel čerpání denního limitu (max. 30 minut denně).
+   - **Rezervační panel:** Výběr data a času s rychlými čipy, živá kontrola dostupnosti a vizuální ukazatel čerpání denního limitu (max. 30 minut denně v `Europe/Prague`, započítává `CONFIRMED` i `PENDING_APPROVAL` včetně rozpadu přes půlnoc; serverová `BR-04` zůstává autoritativní).
    - Možnost dvoufázové rezervace: uložení jako `DRAFT` (návrh) nebo okamžité odeslání k potvrzení.
    - **Moje rezervace:** Přehled sjednaných termínů, potvrzení rozpracovaných návrhů a storno (s respektováním pravidla 15 minut předem a šetrným modálním dialogem).
 2. **🧑‍🏫 Kabinet správce:**
@@ -225,4 +231,4 @@ try {
 
 Po startu ověřte z druhého terminálu `Invoke-RestMethod http://127.0.0.1:3000/api` a `Invoke-RestMethod http://127.0.0.1:3000/api/hamsters`. První má vrátit `status: ok`, druhý katalog křečků z databáze. Server ukončíte pomocí Ctrl+C.
 
-Příkaz `check:c09` spouští původní případy C08, build, unit a architektonické testy, původní integrační regrese a nové testy rozhodného času. Stejný příkaz používá [GitHub Actions](.github/workflows/c09.yml) s vlastní PostgreSQL. Po vlastní kontrole doplňte do evidence C09 jméno, commit, prostředí, výsledky testů a smoke checku a případné překážky.
+Příkaz `check:c09` spouští původní případy C08, build, unit, architektonické a UI testy, původní integrační regrese a nové testy rozhodného času. Stejný příkaz používá [GitHub Actions](.github/workflows/c09.yml) s vlastní PostgreSQL. Záznam provedené nezávislé kontroly a čistého checkoutu je v [evidenci C09](docs/evidence-and-evolution.md#ci-a-vydání).

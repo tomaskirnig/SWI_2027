@@ -9,11 +9,11 @@
 
 | Fáze | Úkoly | Hotovo | Odhad času | Body / Dopad |
 |---|---:|---:|---:|---|
-| Fáze 1: Mezery C05–C11 a kód (PŘED C12) | 7 | `0 / 7` | ~60–135 min | CP1 (20 b) + CP2 (14 b) |
-| Fáze 2: C12 Provedení validace (POVINNÉ, BLOCKER) | 5 | `0 / 5` | ~60–90 min | CP2 (5 b) |
-| Fáze 3: `SUBMISSION.md` v kořeni | 6 | `0 / 6` | ~60–90 min | Navigace + náhrada obhajoby (45 b) |
-| Fáze 4: Odkazy, verifikace, tag, ZIP, LMS | 6 | `0 / 6` | ~35–50 min | CP2 Release (3 b) + odevzdání |
-| **Celkem** | **24** | **`0 / 24`** | **~3,5–6 h** | **45 b** |
+| Fáze 1: Mezery C05–C11 a kód (PŘED C12) | 7 | `7 / 7` | ~60–135 min | CP1 (20 b) + CP2 (14 b) |
+| Fáze 2: C12 Provedení validace (POVINNÉ, BLOCKER) | 5 | `1 / 5` | ~60–90 min | CP2 (5 b) |
+| Fáze 3: `SUBMISSION.md` v kořeni | 6 | `3 / 6` | ~60–90 min | Navigace + náhrada obhajoby (45 b) |
+| Fáze 4: Odkazy, verifikace, tag, ZIP, LMS | 6 | `1 / 6` | ~35–50 min | CP2 Release (3 b) + odevzdání |
+| **Celkem** | **24** | **`12 / 24`** | **~3,5–6 h** | **45 b** |
 
 ---
 
@@ -21,28 +21,27 @@
 
 > **Pravidlo pořadí:** Veškeré změny kódu (`T1.1`) udělejte **před** spuštěním validace C12 (`Fáze 2`), jinak C12 otestuje starší commit než finální odevzdanou verzi ([C12_Validation_Execution_CZ_EN.md](zadani/SWI_Final_Submission_Students/C12_Validation_Execution_CZ_EN.md)).
 
-- [ ] **T1.1** Uzavřít nebo přiznat otevřené C06 nálezy `D4` a `F2` *(~15 min D4 / ~45 min F2 nebo 5 min rozhodnutí, owner: `[ ]`)*
-  - **D4 (`src/domain.test.ts`):** Doplnit 2 unit testy přesné hranice 15 min (`-15 min` PASS, `-15 min + 1 ms` `LEAD_TIME_VIOLATION`) do C05 unit sady a spustit `npm test` (integračně už je v [src/decision-deadline.test.ts](src/decision-deadline.test.ts)).
-  - **F2 ([public/index.html](public/index.html)):** Buď opravit UI denní limit (`PENDING_APPROVAL` + `Europe/Prague` + půlnoc) a otestovat, NEBO explicitně přiznat jako `KNOWN LIMITATION` v `SUBMISSION.md` (serverová `BR-04` je autoritativní).
-  - **DoD:** `D4` testy v repu a `F2` buď opraveno před C12, nebo zapsáno jako známé omezení.
-- [ ] **T1.2** Doplnit C07 Část A (Technical Design Review) + původní 6-slidový Status Report (Část C) *(~20–35 min, owner: `[ ]`)*
-  - V repu je zatím jen prázdná šablona [zadani/SWI_C08_Project_Status_NEW_CLEAN.pptx](zadani/SWI_C08_Project_Status_NEW_CLEAN.pptx) a v `docs/` chybí záznam Části A; zajistit stejný `reporting baseline` commit/tag napříč Částí A, B i C (oddělený od C06 `996e9be`).
-  - **DoD:** Záznam Části A + vyplněný/prezentovaný 6-slidový report (např. `docs/C07-project-status.pptx` nebo PDF) se stejným reporting baseline.
-- [ ] **T1.3** Doplnit vlastní C06 hodnocení jiného týmu *(~10 min, owner: `[ ]`)*
-  - V git historii existuje nevalidovaný draft `Hodnoceni_dalsiho_tymu.md` v commitu `cf9eaa7` (smazaný v merge `5a5b5e5`); dohledat finální odevzdanou verzi (např. do `docs/`), nebo pravdivě označit jako gap v `SUBMISSION.md`.
-  - **DoD:** Finální C06 assessment v `docs/`, nebo přiznaný gap v `SUBMISSION.md`.
-- [ ] **T1.4** Synchronizovat rizika `R-01..R-04`, C06 akce a C05 poznámku v `docs/evidence-and-evolution.md` *(~15 min, owner: `[ ]`)*
-  - Aktualizovat `Důkaz účinnosti a stav` (ř. `370, 383, 396, 409`), `Skutečné reziduální riziko` (ř. `372, 385, 398, 411`), tabulku akcí (ř. `357`), datum hlavičky (ř. `349` při zachování C07 historie) a zastaralou C05 větu o „necommitnutých změnách“ (ř. `278, 282` → commit `996e9be`).
+- [x] **T1.1** Uzavřít nebo přiznat otevřené C06 nálezy `D4` a `F2` *(~15 min D4 / ~45 min F2 nebo 5 min rozhodnutí, owner: `[ ]`)*
+  - **D4 (`src/domain.test.ts`):** Doplněny 2 unit testy přesné hranice 15 min (`T-DD-02B`, `T-DD-02C`) a ověřeno přes `npm test`.
+  - **F2 ([public/index.html](public/index.html)):** Opraven UI denní limit (`CONFIRMED` + `PENDING_APPROVAL` v `Europe/Prague` vč. půlnoci + kalendář) a přidány regrese `src/ui-limit.test.ts` (`npm run test:ui`).
+  - **DoD:** `D4` testy v repu a `F2` opraveno a otestováno před C12.
+- [x] **T1.2** Doplnit C07 Část A (Technical Design Review) + původní 6-slidový Status Report (Část C) *(~20–35 min, owner: `[ ]`)*
+  - Doplněna sekce `C07 — Část A` v `docs/evidence-and-evolution.md` a vyplněný 6-slidový report `docs/C07-project-status.pptx` se společným reporting baseline `c39d54f`.
+  - **DoD:** Záznam Části A + vyplněný/prezentovaný 6-slidový report (`docs/C07-project-status.pptx`) se stejným reporting baseline.
+- [x] **T1.3** Doplnit vlastní C06 hodnocení jiného týmu *(~10 min, owner: `[ ]`)*
+  - Obnoveno původní C06 hodnocení z commitu `cf9eaa7` do `docs/C06-assessment-other-team.md` s poznámkou o původu draftu.
+  - **DoD:** Finální C06 assessment v `docs/`.
+- [x] **T1.4** Synchronizovat rizika `R-01..R-04`, C06 akce a C05 poznámku v `docs/evidence-and-evolution.md` *(~15 min, owner: `[ ]`)*
+  - Aktualizovány stavy akcí `F1`, `F2`, `D4`, rizik `R-01..R-04` (důkazy z C09/C10 + reziduální riziko) i C05 poznámka o commitu `996e9be`.
   - **DoD:** Stav rizik `R-01..R-04` a C05/C06 poznámky odpovídají reálným důkazům z C09/C10.
-- [ ] **T1.5** Aktualizovat [README.md](README.md) a [.env.example](.env.example) *(~15 min, owner: `[ ]`)*
-  - V `README.md`: doplnit `npm test` a `npm run check:c09`, doplnit `scripts/`, opravit cestu k `DIAGRAMS.md` (kořen, ne `docs/`), upravit ř. `97` (UI limit dle `F2`) a odstranit starý TODO na ř. `228`.
-  - V `.env.example`: doplnit netajné proměnné `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`, `DB_SSL`, `EXPIRY_CHECK_INTERVAL_MS`.
+- [x] **T1.5** Aktualizovat [README.md](README.md) a [.env.example](.env.example) *(~15 min, owner: `[ ]`)*
+  - Doplněny `npm test`, `npm run test:ui`, `npm run check:c09`, `scripts/`, `.github/workflows/c09.yml`, opravena cesta `DIAGRAMS.md`, aktualizován UI popis a odstraněno TODO; `.env.example` obsahuje všechny netajné proměnné vč. `EXPIRY_CHECK_INTERVAL_MS`.
   - **DoD:** `README.md` a `.env.example` odpovídají reálnému repu a konfiguraci.
-- [ ] **T1.6** Přiložit offline CI/PR a C01 review důkazy do `docs/` *(~10 min, owner: `[ ]`)*
-  - [docs/verification-c09.txt](docs/verification-c09.txt) má jen 4řádkové shrnutí GitHub Actions `run 43858548614`; doplnit plnější export CI běhu + offline výpis **C01 review smyčky** (`issues/1`, `pull/3#pullrequestreview-5221734632`) a klíčových PR (protože `.git/` v ZIPu není).
+- [x] **T1.6** Přiložit offline CI/PR a C01 review důkazy do `docs/` *(~10 min, owner: `[ ]`)*
+  - Vytvořen offline export `docs/github-evidence-export.md` (Issue #1, PR #3 + review `5221734632`, přehled PR #2–#8, GitHub Actions run `43858548614` s kroky) a propojen do `docs/evidence-and-evolution.md` a `docs/verification-c09.txt`.
   - **DoD:** Hodnotitel vidí CI PASS i C01/PR review i offline v ZIPu.
-- [ ] **T1.7** Doladit drobné mezery C11 v [docs/evidence-and-evolution.md](docs/evidence-and-evolution.md#c11--plán-validace-křečkomatu) *(~10 min, owner: `[ ]`)*
-  - Oddělit kartu pro účastníka u metody C (ř. `560–563`) od interního očekávaného stavu a doplnit strukturovaný pozorovací formulář se sloupci u metody A (ř. `533–536`).
+- [x] **T1.7** Doladit drobné mezery C11 v [docs/evidence-and-evolution.md](docs/evidence-and-evolution.md#c11--plán-validace-křečkomatu) *(~10 min, owner: `[ ]`)*
+  - Oddělena čistá karta pro účastníka u metody C od interního očekávaného stavu a doplněn strukturovaný pozorovací formulář u metody A.
   - **DoD:** Podklady účastníka u všech metod A–D neobsahují interní očekávané stavy.
 
 ---
@@ -50,10 +49,11 @@
 ## Fáze 2 — C12 Provedení validace (POVINNÉ, BLOCKER)
 
 > Plány A–D v [docs/evidence-and-evolution.md](docs/evidence-and-evolution.md#c11--plán-validace-křečkomatu); postup podle [C12_Validation_Execution_CZ_EN.md](zadani/SWI_Final_Submission_Students/C12_Validation_Execution_CZ_EN.md).
+> **Připravený postup pro poslední krok (Metoda A s `P1`, příprava A2, karta, API readback a šablona záznamu):** [P1_chekc.md](P1_chekc.md).
 
-- [ ] **T2.1** Vybrat metodu z C11 (A–D) a zdůvodnit výběr *(~5 min, owner: `[ ]`)*
-  - Doporučení: **A (Pozorované úlohy)** — stačí 1 účastník a pokrývá `Confirm Reservation`; při volbě **D (Pilot)** se 2 rolemi (Student + Správce) při 1 účastníkovi předem zapsat změnu protokolu (moderátor v roli Správce).
-  - **DoD:** Zapsaný výběr metody a zdůvodnění výběru.
+- [x] **T2.1** Vybrat metodu z C11 (A–D) a zdůvodnit výběr *(~5 min, owner: `[ ]`)*
+  - Vybrána **Metoda A (Pozorované úlohy)**, varianta A (UI ponecháno v aktuálním stavu, aby se reálně ověřilo i chování u 20min délky) — stačí 1 anonymní účastník `P1` mimo tým a pokrývá `Confirm Reservation` + `Cancel Reservation`.
+  - **DoD:** Zapsaný výběr metody v [P1_chekc.md](P1_chekc.md).
 - [ ] **T2.2** Domluvit účastníka mimo tým (anonymně `P1`) *(~10 min, owner: `[ ]`)*
   - Min. 1 člověk mimo Křečkomat bez znalosti aplikace (výměna mezi týmy nebo jiný student), se souhlasem, označit jako `proxy`, bez osobních údajů.
   - **DoD:** Domluvený termín a anonymní kód `P1`.
@@ -73,27 +73,27 @@
 
 > `SUBMISSION.md` je jediný povinný rozcestník v kořeni projektu — neopisujte celé dokumenty, odkazujte přesně (cesta + sekce / ID / třída / metoda / test).
 
-- [ ] **T3.1** Zkopírovat šablonu do kořenového `SUBMISSION.md` *(~5 min, owner: `[ ]`)*
-  - Z [zadani/SWI_Final_Submission_Students/SUBMISSION.md](zadani/SWI_Final_Submission_Students/SUBMISSION.md) do `./SUBMISSION.md`.
+- [x] **T3.1** Zkopírovat šablonu do kořenového `SUBMISSION.md` *(~5 min, owner: `[ ]`)*
+  - Vytvořen kořenový [SUBMISSION.md](SUBMISSION.md) podle šablony.
 - [ ] **T3.2** Vyplnit Sekci 1 — Identifikace *(~10 min, owner: `[ ]`)*
-  - Doména, tým + cvičební skupina, **jména + studentská ID všech 4 členů**, repo URL, finální commit + tag **včetně explicitních rozdílů ZIP vs. Git commit** (`SUBMISSION.md`), build/run/test ([README.md](README.md)) a seed data (`initializeDatabase()` v [src/repository.ts](src/repository.ts)).
-- [ ] **T3.3** Vyplnit Sekci 2 — Stav produktu *(~10 min, owner: `[ ]`)*
-  - `YES` / `PARTLY` / `NO` pro Create, Check Availability, Confirm, Cancel, Approval workflow (`v0.2`), **`OP-05 Approve/Reject`**, **`OP-06 Expire`** a `BR-01..BR-07` s odkazy na důkazy / přiznané mezery (`F2` pokud neopraveno).
-- [ ] **T3.4** Vyplnit Sekci 3 — Deklarovaná dokončená funkcionalita (`Confirm Reservation` / `OP-03`) *(~25 min, owner: `[ ]`)*
-  - Kompletní 9řádková trasovatelnost: C02 (`OP-03`, `REQ-05`, `REQ-06`, `REQ-07`, `BR-01..BR-07`) → C03 (`ADR-01`) → C05 DD → kód ([src/domain.ts](src/domain.ts), [src/service.ts](src/service.ts), [src/app.ts](src/app.ts), [src/repository.ts](src/repository.ts)) → testy ([src/domain.test.ts](src/domain.test.ts), [src/verify.ts](src/verify.ts), [src/regression.test.ts](src/regression.test.ts), [src/decision-deadline.test.ts](src/decision-deadline.test.ts)) → C06 `F1` / C08 `CR-08` / C09 / C10 / C12 + známá omezení. Odlišit aktuální TO-BE od historického AS-IS.
+  - Doplněna cvičební skupina (`Pondělí 16:00, M. Lašinská`) i studentské loginy všech 4 členů (`KAL0326`, `KIR0041`, `GAL0195`, `CAR0091`) v `SUBMISSION.md` a `README.md`; zbývá jen **finální commit/tag**.
+- [x] **T3.3** Vyplnit Sekci 2 — Stav produktu *(~10 min, owner: `[ ]`)*
+  - Vyplněno pro Create, Check Availability, Confirm, Cancel, Approval (`OP-05`), Expiration (`OP-06`), `BR-01..BR-07` i Notifikace (`BR-06`).
+- [x] **T3.4** Vyplnit Sekci 3 — Deklarovaná dokončená funkcionalita (`Confirm Reservation` / `OP-03`) *(~25 min, owner: `[ ]`)*
+  - Vyplněna 9řádková trasovatelnost od C02 přes `ADR-01` a C05 DD ke kódu, testům a omezením (C12 poznámka bude aktualizována po `T2.5`).
 - [ ] **T3.5** Vyplnit Sekci 4 — Index výstupů C01–C12 *(~15 min, owner: `[ ]`)*
-  - Přesné relativní cesty, sekce, verze/commity a případné gaps pro všech 11 řádků C01–C12 (C01 vč. [docs/future-pressure.md](docs/future-pressure.md) + walking skeleton, C04 nevyžadované, C07 soulad A/B/C baseline).
+  - Vyplněno C01–C11; řádek C12 čeká na doplnění po provedení validace (`T2.5`).
 - [ ] **T3.6** Vyplnit Sekci 5 — Závěrečné technické zhodnocení (nahrazuje ústní obhajobu) *(~20 min, owner: `[ ]`)*
-  - 4 body: co je funkční + důkazy, klíčové rozhodnutí + trade-off (`ADR-01` + `CR-08`), co zbývá/rizika, release rozhodnutí (`READY` / `CONDITIONAL` / `HOLD`) s odůvodněním.
+  - Draft všech 4 bodů napsán; finální release rozhodnutí a C12 argumentace se doplní po `T2.5` a `T4.2`.
 
 ---
 
 ## Fáze 4 — Odkazy, finální verifikace, Git tag, ZIP a odevzdání do LMS
 
-- [ ] **T4.1** Opravit rozbité/ZIP-závislé odkazy a staré kořenové soubory *(~10 min, owner: `[ ]`)*
-  - Vyřešit 4 odkazy na `../zadani/*.html` ([docs/evidence-and-evolution.md](docs/evidence-and-evolution.md#registr-rizik-c07c08), [docs/review-c08.md](docs/review-c08.md)) — buď přepsat na prostý text, nebo do ZIPu přibalit jen ty 3 HTML (nikoli `zadani/prednasky/`).
-  - Opravit nefunkční odkaz `[zadani.txt]` v [DIAGRAMS.md](DIAGRAMS.md).
-  - [Dokumentace.md](Dokumentace.md) a [CURRENT_ANALYZE.md](CURRENT_ANALYZE.md) (35 lokálních Linux cest `file:///home/tomas/...`): vyjmout ze ZIPu nebo zřetelně označit jako historický snapshot.
+- [x] **T4.1** Opravit rozbité/ZIP-závislé odkazy a staré kořenové soubory *(~10 min, owner: `[ ]`)*
+  - Odstraněny odkazy na `../zadani/*.html` v `docs/evidence-and-evolution.md` a `docs/review-c08.md`.
+  - Opraven nefunkční odkaz `[zadani.txt]` v [DIAGRAMS.md](DIAGRAMS.md).
+  - [Dokumentace.md](Dokumentace.md) a [CURRENT_ANALYZE.md](CURRENT_ANALYZE.md) (historické snapshoty s lokálními cestami) ponechány mimo ZIP v `T4.4`.
 - [ ] **T4.2** Spustit finální verifikaci na odevzdávaném commitu *(~10 min, owner: `[ ]`)*
   - Postupně: `npm ci`, `npm run build`, `npm test`, případně `npm run check:c09` proti izolované PostgreSQL; zapsat pravdivý výsledek a commit do `SUBMISSION.md`.
 - [ ] **T4.3** Vytvořit a pushnout finální Git tag *(~5 min, owner: `[ ]`)*
@@ -101,7 +101,7 @@
 - [ ] **T4.4** Zabalit `SWI_Kreckomat.zip` bez tajných a zbytečných souborů *(~10 min, owner: `[ ]`)*
   - Zachovat strukturu projektu:
     - **ZAHRNOUT:** `SUBMISSION.md`, `src/`, `public/`, `docs/`, `scripts/`, `package.json`, `package-lock.json`, `tsconfig.json`, `.env.example`, `.gitignore`, `.github/workflows/c09.yml`, `README.md`, `DIAGRAMS.md`, `Hodnoceni_C06_Kreckomat v5.md`, doplněné C06/C07/CI artefakty (a příp. 3 odkazované HTML z `zadani/` dle `T4.1`).
-    - **VYLOUČIT:** `.env` (hesla/tokeny!), `node_modules/`, `.local/`, `.git/`, `dist/`, `final_roadmap.md`, `prednasky/`, `zadani/prednasky/` a nepotřebná zadání.
+    - **VYLOUČIT:** `.env` (hesla/tokeny!), `node_modules/`, `.local/`, `.git/`, `dist/`, `final_roadmap.md`, `P1_chekc.md`, `prednasky/`, `zadani/prednasky/` a nepotřebná zadání.
 - [ ] **T4.5** Otestovat rozbalení ZIPu v čisté složce *(~10 min, owner: `[ ]`)*
   - Rozbalit `SWI_Kreckomat.zip` do prázdné temp složky, ověřit `SUBMISSION.md`, zkontrolovat relativní odkazy, spustit postupně `npm ci`, `npm run build`, `npm test`, ověřit absenci `.env` a osobních údajů.
 - [ ] **T4.6** Nahrát `SWI_Kreckomat.zip` do LMS před termínem *(~2 min, owner: `[ ]`)*
