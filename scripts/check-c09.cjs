@@ -26,6 +26,7 @@ const commands = [
   [npm, 'test'],
   [npm, 'run', 'verify'],
   ['--import', 'tsx', 'src/decision-deadline.test.ts'],
+  ['--import', 'tsx', 'src/final-regression.test.ts'],
 ];
 
 for (const args of commands) {

@@ -9,28 +9,29 @@
 
 | Fáze | Úkoly | Hotovo | Odhad času | Body / Dopad |
 |---|---:|---:|---:|---|
-| Fáze 1: Mezery C05–C11 a kód (PŘED C12) | 7 | `7 / 7` | ~60–135 min | CP1 (20 b) + CP2 (14 b) |
+| Fáze 1: Mezery C05–C11 a kód (PŘED C12) | 7 | `6 / 7` | ~60–135 min | CP1 (20 b) + CP2 (14 b) |
 | Fáze 2: C12 Provedení validace (POVINNÉ, BLOCKER) | 5 | `1 / 5` | ~60–90 min | CP2 (5 b) |
 | Fáze 3: `SUBMISSION.md` v kořeni | 6 | `3 / 6` | ~60–90 min | Navigace + náhrada obhajoby (45 b) |
 | Fáze 4: Odkazy, verifikace, tag, ZIP, LMS | 6 | `1 / 6` | ~35–50 min | CP2 Release (3 b) + odevzdání |
-| **Celkem** | **24** | **`12 / 24`** | **~3,5–6 h** | **45 b** |
+| **Celkem** | **24** | **`11 / 24`** | **~3,5–6 h** | **45 b** |
 
 ---
 
 ## Fáze 1 — Doplnění mezer C05–C11 a rozhodnutí o kódu (PŘED C12)
 
-> **Pravidlo pořadí:** Veškeré změny kódu (`T1.1`) udělejte **před** spuštěním validace C12 (`Fáze 2`), jinak C12 otestuje starší commit než finální odevzdanou verzi ([C12_Validation_Execution_CZ_EN.md](zadani/SWI_Final_Submission_Students/C12_Validation_Execution_CZ_EN.md)).
+> **Doporučené pořadí:** Opravy dokončit před C12 a zaznamenat přesnou testovanou verzi. Zadání dovoluje pozdější změny, pokud se uvede, co po nich zůstává neověřeno.
 
 - [x] **T1.1** Uzavřít nebo přiznat otevřené C06 nálezy `D4` a `F2` *(~15 min D4 / ~45 min F2 nebo 5 min rozhodnutí, owner: `[ ]`)*
   - **D4 (`src/domain.test.ts`):** Doplněny 2 unit testy přesné hranice 15 min (`T-DD-02B`, `T-DD-02C`) a ověřeno přes `npm test`.
   - **F2 ([public/index.html](public/index.html)):** Opraven UI denní limit (`CONFIRMED` + `PENDING_APPROVAL` v `Europe/Prague` vč. půlnoci + kalendář) a přidány regrese `src/ui-limit.test.ts` (`npm run test:ui`).
   - **DoD:** `D4` testy v repu a `F2` opraveno a otestováno před C12.
+  - **Dodatečné opravy 8. 12.:** přesný limit v ms (server i UI), čas Create po DB čteních, varování po úspěšné transakci při selhání aktualizace notifikace. Testy: `T-DD-08`, `T-UI-05`, `src/final-regression.test.ts`; výsledky v `docs/evidence-and-evolution.md`.
 - [x] **T1.2** Doplnit C07 Část A (Technical Design Review) + původní 6-slidový Status Report (Část C) *(~20–35 min, owner: `[ ]`)*
   - Doplněna sekce `C07 — Část A` v `docs/evidence-and-evolution.md` a vyplněný 6-slidový report `docs/C07-project-status.pptx` se společným reporting baseline `c39d54f`.
   - **DoD:** Záznam Části A + vyplněný/prezentovaný 6-slidový report (`docs/C07-project-status.pptx`) se stejným reporting baseline.
-- [x] **T1.3** Doplnit vlastní C06 hodnocení jiného týmu *(~10 min, owner: `[ ]`)*
+- [ ] **T1.3** Doplnit vlastní C06 hodnocení jiného týmu *(~10 min, owner: `[ ]`)*
   - Obnoveno původní C06 hodnocení z commitu `cf9eaa7` do `docs/C06-assessment-other-team.md` s poznámkou o původu draftu.
-  - **DoD:** Finální C06 assessment v `docs/`.
+  - **Zbývá:** doložit finální verzi, nebo výslovně uzavřít jako chybějící finální doklad; obnovený nevalidovaný draft se za finální assessment nepovažuje.
 - [x] **T1.4** Synchronizovat rizika `R-01..R-04`, C06 akce a C05 poznámku v `docs/evidence-and-evolution.md` *(~15 min, owner: `[ ]`)*
   - Aktualizovány stavy akcí `F1`, `F2`, `D4`, rizik `R-01..R-04` (důkazy z C09/C10 + reziduální riziko) i C05 poznámka o commitu `996e9be`.
   - **DoD:** Stav rizik `R-01..R-04` a C05/C06 poznámky odpovídají reálným důkazům z C09/C10.
@@ -95,7 +96,7 @@
   - Opraven nefunkční odkaz `[zadani.txt]` v [DIAGRAMS.md](DIAGRAMS.md).
   - [Dokumentace.md](Dokumentace.md) a [CURRENT_ANALYZE.md](CURRENT_ANALYZE.md) (historické snapshoty s lokálními cestami) ponechány mimo ZIP v `T4.4`.
 - [ ] **T4.2** Spustit finální verifikaci na odevzdávaném commitu *(~10 min, owner: `[ ]`)*
-  - Postupně: `npm ci`, `npm run build`, `npm test`, případně `npm run check:c09` proti izolované PostgreSQL; zapsat pravdivý výsledek a commit do `SUBMISSION.md`.
+  - Technický pracovní stav před C12 již ověřen 8. 12. 2026: čistá instalace a celá sada `check:c09`, exit 0; viz `docs/verification-final.txt`. Po C12 identifikovat finální odevzdávanou verzi a doplnit záznam do `SUBMISSION.md`; kontrola výsledného ZIPu zůstává v T4.5.
 - [ ] **T4.3** Vytvořit a pushnout finální Git tag *(~5 min, owner: `[ ]`)*
   - Např. `git tag -a v1.0-final -m "Final SWI submission"` a `git push origin v1.0-final`; zapsat přesný commit + tag do `SUBMISSION.md` Sekce 1.
 - [ ] **T4.4** Zabalit `SWI_Kreckomat.zip` bez tajných a zbytečných souborů *(~10 min, owner: `[ ]`)*
@@ -117,13 +118,13 @@
 | C02 — Specifikace v0.1/v0.2, schvalování, diagramy, ověření | `DONE` | [docs/reservation-specification.md](docs/reservation-specification.md), [DIAGRAMS.md](DIAGRAMS.md), [src/verify.ts](src/verify.ts), [docs/evidence-and-evolution.md](docs/evidence-and-evolution.md#evidence-c02-specifikace--běžící-aplikace) |
 | C03 — AS-IS, architektura, ADR-01, arch testy | `DONE` | [docs/architecture-and-decisions.md](docs/architecture-and-decisions.md), [docs/evidence-and-evolution.md](docs/evidence-and-evolution.md#c03--architecture-evidence), [src/arch.test.ts](src/arch.test.ts), [src/repository.ts](src/repository.ts), [src/index.ts](src/index.ts) |
 | C04 — Quality & Measurement | `N/A` | Zadání potvrzuje: samostatnou C04 nevyžadují |
-| C05 — Detailed Design a unit testy | `PARTIAL` | [docs/architecture-and-decisions.md](docs/architecture-and-decisions.md#c05-detailed-design), [src/domain.test.ts](src/domain.test.ts) (zbývá `D4` v `T1.1` + sync poznámky v `T1.4`) |
-| C06 — Přijaté hodnocení a disposition | `PARTIAL` | [Hodnoceni_C06_Kreckomat v5.md](Hodnoceni_C06_Kreckomat%20v5.md), [docs/evidence-and-evolution.md](docs/evidence-and-evolution.md#c06-internal-evidence-assessment) (chybí naše hodnocení 2. týmu — `T1.3`, draft v `cf9eaa7`) |
-| C07 — Technical Review, Registr rizik a Status Report | `PARTIAL` | [docs/evidence-and-evolution.md](docs/evidence-and-evolution.md#registr-rizik-c07c08) (chybí Část A + 6-slidový report — `T1.2`, sync rizik v `T1.4`) |
+| C05 — Detailed Design a unit testy | `DONE` | [docs/architecture-and-decisions.md](docs/architecture-and-decisions.md#c05-detailed-design), [src/domain.test.ts](src/domain.test.ts) (D4 doplněno, C05 identifikace synchronizována) |
+| C06 — Přijaté hodnocení a disposition | `PARTIAL` | [Hodnoceni_C06_Kreckomat v5.md](Hodnoceni_C06_Kreckomat%20v5.md), [docs/evidence-and-evolution.md](docs/evidence-and-evolution.md#c06-internal-evidence-assessment) (obnovený draft v `docs/C06-assessment-other-team.md`; finální doklad dosud nedoložen) |
+| C07 — Technical Review, Registr rizik a Status Report | `DONE` | [docs/evidence-and-evolution.md](docs/evidence-and-evolution.md#registr-rizik-c07c08) (Část A a `docs/C07-project-status.pptx` doplněny; rizika aktualizována) |
 | C08 — CR-08, baseline reprodukce F1, review | `DONE` | [docs/intent-and-change.md](docs/intent-and-change.md#c08--cr-08-rozhodný-čas-při-změně-stavu-rezervace), [docs/evidence-and-evolution.md](docs/evidence-and-evolution.md#c08--ověření-f1-na-výchozí-verzi), [docs/review-c08.md](docs/review-c08.md), [scripts/verify-c08-f1.cjs](scripts/verify-c08-f1.cjs) |
 | C09 — Oprava CR-08, regrese, CI, clean checkout | `DONE` | [src/decision-deadline.test.ts](src/decision-deadline.test.ts), [scripts/check-c09.cjs](scripts/check-c09.cjs), [.github/workflows/c09.yml](.github/workflows/c09.yml), [docs/verification-c09.txt](docs/verification-c09.txt), [docs/evidence-and-evolution.md](docs/evidence-and-evolution.md#c09--integrace-a-kandidát-na-vydání) |
 | C10 — 4 provozní situace, logy a obnova DB | `DONE` | [docs/evidence-and-evolution.md](docs/evidence-and-evolution.md#c10-provozní-situace-a-logy), [src/app.ts](src/app.ts) |
-| C11 — Plány validace A–D | `PARTIAL` | [docs/evidence-and-evolution.md](docs/evidence-and-evolution.md#c11--plán-validace-křečkomatu) (drobný úklid karet/formuláře v `T1.7`) |
+| C11 — Plány validace A–D | `DONE` | [docs/evidence-and-evolution.md](docs/evidence-and-evolution.md#c11--plán-validace-křečkomatu) (karty a formulář doplněny) |
 
 ---
 

@@ -1,7 +1,7 @@
 import { sendNotification } from './notification';
 import {
   confirmationPolicy, isIntervalValid, isAtLeast15MinBefore,
-  doIntervalsOverlap, calculateMinutesPerDay, MAX_DAILY_MINUTES,
+  doIntervalsOverlap, calculateMinutesPerDay, exceedsDailyLimit,
   ONE_HOUR_MS, formatPragueTime24h,
 } from './domain';
 import { repository, ReservationRow, HamsterRow, OutboxRow, DbExecutor } from './repository';
@@ -34,10 +34,10 @@ async function userDailyMinutes(
   const minutes = new Map<string, number>();
   for (const row of rows) {
     for (const [day, duration] of calculateMinutesPerDay(new Date(row.start_time), new Date(row.end_time))) {
-      minutes.set(day, (minutes.get(day) || 0) + duration);
+      minutes.set(day, (minutes.get(day) || 0) + Math.round(duration * 60_000));
     }
   }
-  return minutes;
+  return new Map([...minutes].map(([day, milliseconds]) => [day, milliseconds / 60_000]));
 }
 
 async function findConflictingReservation(hamsterId: string, start: Date, end: Date) {
@@ -51,18 +51,23 @@ async function attemptNotification(id: number, recipient: string, message: strin
     await sendNotification(recipient, message);
     await repository.updateOutboxStatus(id, 'SENT');
   } catch {
-    await repository.updateOutboxStatus(id, 'FAILED');
-    return 'Oznámení se nepodařilo doručit a zůstává evidované pro pozdější opakování.';
+    try {
+      await repository.updateOutboxStatus(id, 'FAILED');
+    } catch {
+      // Outbox požadavek je již uložený; jeho PENDING stav může zůstat zachován.
+      return 'Změna rezervace je uložena. Doručení oznámení ani aktualizaci jeho stavu se nepodařilo potvrdit; požadavek zůstává v outboxu.';
+    }
+    return 'Změna rezervace je uložena. Doručení oznámení se nepodařilo potvrdit; požadavek zůstává v outboxu pro pozdější kontrolu.';
   }
 }
 
 // OP-01: nezávazný DRAFT s předběžnou kontrolou dostupnosti a limitu.
 export async function createReservation(
-  userId: string, hamsterId: string, start: Date, end: Date, now: Date = new Date(),
+  userId: string, hamsterId: string, start: Date, end: Date, timeOverride?: Date,
 ) {
   if (!userId) throw { status: 400, message: 'Chybí identifikátor studenta (user_id).' };
   if (!isIntervalValid(start, end)) throw { status: 400, message: 'Neplatný interval: start musí být menší než end.' };
-  if (!isAtLeast15MinBefore(now, start)) {
+  if (!isAtLeast15MinBefore(timeOverride ?? new Date(), start)) {
     throw { status: 400, message: 'Rezervaci lze vytvořit nejpozději 15 minut před začátkem (currentTime <= start - 15 min).' };
   }
   const hamster = await repository.findHamsterById(undefined, hamsterId);
@@ -76,10 +81,14 @@ export async function createReservation(
   const existingMinutes = await userDailyMinutes(undefined, userId, hamsterId);
   for (const [day, requested] of calculateMinutesPerDay(start, end)) {
     const used = existingMinutes.get(day) || 0;
-    if (used + requested > MAX_DAILY_MINUTES) {
+    if (exceedsDailyLimit(used, requested)) {
       const [y, m, d] = day.split('-');
       throw { status: 400, message: `Překročení denního limitu 30 minut pro den ${d}.${m}.${y} (již vyčerpáno: ${used} min, požadováno: ${requested} min).` };
     }
+  }
+  // Běžný čas se znovu odečte po všech DB čteních, těsně před rozhodnutím o zápisu.
+  if (!isAtLeast15MinBefore(timeOverride ?? new Date(), start)) {
+    throw { status: 400, message: 'Rezervaci lze vytvořit nejpozději 15 minut před začátkem (currentTime <= start - 15 min).' };
   }
   return repository.insertReservation(userId, hamsterId, start, end, 'DRAFT');
 }

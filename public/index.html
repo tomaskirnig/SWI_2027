@@ -2148,11 +2148,10 @@
         const dayStr = getPragueDateString(new Date(currentMs));
         const nextMinuteBoundary = (Math.floor(currentMs / 60000) + 1) * 60000;
         const stepEnd = Math.min(nextMinuteBoundary, endMs);
-        const mins = (stepEnd - currentMs) / 60000;
-        result.set(dayStr, (result.get(dayStr) || 0) + mins);
+        result.set(dayStr, (result.get(dayStr) || 0) + stepEnd - currentMs);
         currentMs = stepEnd;
       }
-      return result;
+      return new Map([...result].map(([day, milliseconds]) => [day, milliseconds / 60000]));
     }
 
     function calculateUsedMinutesPerDay(userId, hamsterId, reservationsList = myReservations) {
@@ -2167,11 +2166,11 @@
         ) {
           const perDay = calculateMinutesPerDayPrague(new Date(r.start_time), new Date(r.end_time));
           for (const [day, mins] of perDay.entries()) {
-            totals.set(day, (totals.get(day) || 0) + mins);
+            totals.set(day, (totals.get(day) || 0) + Math.round(mins * 60000));
           }
         }
       }
-      return totals;
+      return new Map([...totals].map(([day, milliseconds]) => [day, milliseconds / 60000]));
     }
 
     function evaluateDailyLimitForInterval(userId, hamsterId, start, end, reservationsList = myReservations) {
@@ -2181,7 +2180,7 @@
       let exceeded = false;
       let focusDay = getPragueDateString(start);
       for (const [day, reqMins] of reqMap.entries()) {
-        if ((usedMap.get(day) || 0) + reqMins > DAILY_LIMIT_MINUTES) {
+        if (Math.round((usedMap.get(day) || 0) * 60000) + Math.round(reqMins * 60000) > DAILY_LIMIT_MINUTES * 60000) {
           exceeded = true;
           focusDay = day;
           break;

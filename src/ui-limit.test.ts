@@ -147,4 +147,21 @@ console.log('=== Křečkomat – Unit/VM testy denního limitu v UI (F2) ===\n')
   console.log('[PASS] T-UI-04: Půlnoční interval 23:50–00:10 při 25 min vyčerpání v 1. dni je odmítnut.');
 }
 
-console.log('\nPASS: 4, FAIL: 0');
+// T-UI-05: shodná přesnost limitu jako na serveru, včetně součtu více rezervací.
+{
+  const start = new Date('2027-10-01T14:00:02.009Z');
+  const end = new Date(start.getTime() + 1_800_000);
+  assert.equal(evaluateDailyLimitForInterval('u', 'ferda', start, end, []).exceeded, false);
+  assert.equal(evaluateDailyLimitForInterval('u', 'ferda', start, new Date(end.getTime() + 1), []).exceeded, true);
+  const existing: ReservationRecord[] = [0, 1, 2].map(i => ({
+    user_id: 'u', hamster_id: 'ferda', status: 'CONFIRMED',
+    start_time: new Date(start.getTime() - (i + 1) * 1_200_000).toISOString(),
+    end_time: new Date(start.getTime() - (i + 1) * 1_200_000 + 400_001).toISOString(),
+  }));
+  const remaining = 1_800_000 - 3 * 400_001;
+  assert.equal(evaluateDailyLimitForInterval('u', 'ferda', start, new Date(start.getTime() + remaining), existing).exceeded, false);
+  assert.equal(evaluateDailyLimitForInterval('u', 'ferda', start, new Date(start.getTime() + remaining + 1), existing).exceeded, true);
+  console.log('[PASS] T-UI-05: Přesně 30 min se sekundami, milisekundami a více záznamy projde; 1 ms navíc ne.');
+}
+
+console.log('\nPASS: 5, FAIL: 0');

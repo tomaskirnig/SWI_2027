@@ -77,9 +77,7 @@ app.post('/api/reservations', async (req: Request, res: Response) => {
 
     const start = new Date(start_time);
     const end = new Date(end_time);
-    const now = getTimeOverride(req) ?? new Date();
-
-    const reservation = await createReservation(user_id, hamster_id, start, end, now);
+    const reservation = await createReservation(user_id, hamster_id, start, end, getTimeOverride(req));
     res.status(201).json(reservation);
   } catch (err: any) {
     res.status(err.status || 500).json({ error: err.message });

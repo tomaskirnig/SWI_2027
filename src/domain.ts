@@ -20,6 +20,13 @@ export const FIFTEEN_MINUTES_MS = 15 * 60 * 1000;
 export const ONE_HOUR_MS = 60 * 60 * 1000;
 export const MAX_DAILY_MINUTES = 30;
 
+// Rezervační časy mají přesnost Date (1 ms). Minuty převádíme zpět na celé
+// milisekundy, aby ani součet zlomků minut neposunul přesnou hranici limitu.
+export function exceedsDailyLimit(usedMinutes: number, requestedMinutes: number): boolean {
+  return Math.round(usedMinutes * 60_000) + Math.round(requestedMinutes * 60_000)
+    > MAX_DAILY_MINUTES * 60_000;
+}
+
 /**
  * BR-01: Ověření platnosti intervalu [start, end)
  * start < end
@@ -116,14 +123,12 @@ export function calculateMinutesPerDay(start: Date, end: Date): Map<string, numb
 
     const stepEnd = Math.min(nextMinuteBoundary, endTime);
 
-    const durationMinutes =
-      (stepEnd - currentMs) / (60 * 1000);
-
-    result.set(dayStr, existing + durationMinutes);
+    // Po celou agregaci uchováváme celé milisekundy.
+    result.set(dayStr, existing + stepEnd - currentMs);
     current = new Date(stepEnd);
   }
 
-  return result;
+  return new Map([...result].map(([day, milliseconds]) => [day, milliseconds / 60_000]));
 }
 
 /**
@@ -278,7 +283,7 @@ export class ConfirmationPolicy implements IConfirmationPolicy {
     const requestedMinutesMap = calculateMinutesPerDay(candidate.start, candidate.end);
     for (const [day, requestedMins] of requestedMinutesMap.entries()) {
       const existingMins = userDailyMinutes.get(day) || 0;
-      if (existingMins + requestedMins > MAX_DAILY_MINUTES) {
+      if (exceedsDailyLimit(existingMins, requestedMins)) {
         const [y, m, d] = day.split('-');
         const formattedDay = y && m && d ? `${d}.${m}.${y}` : day;
         return {

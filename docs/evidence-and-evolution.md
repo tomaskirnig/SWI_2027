@@ -614,3 +614,18 @@ Pro diagnostiku mají hodnotu technické chyby a start služby. Z logu výpadku 
 **Závěrečné otázky** „Kdy jste si museli domyslet, co se mezitím stalo?“ a „Jakou informaci byste v běžném školním provozu potřebovali dřív?“
 
 **Limit** Krátká simulace s proxy účastníky zachytí předání a změny stavu během jednoho příběhu. Nepokrývá dlouhodobý provoz, vysokou zátěž ani skutečné doručování oznámení.
+
+
+## Opravy a verifikace před C12 (8. 12. 2026)
+
+Pracovní verze vychází z `4add14a7cde05e6735962dc3bafcc63515b33e61`. Opravy, regresní testy a tento záznam jsou uloženy společně v navazujícím commitu. [Plný výstup a SHA-256 ověřených souborů](verification-final.txt) identifikují skutečně testovaný stav. Historické C05/C09 výsledky výše zůstávají beze změny.
+
+- **Přesný denní limit:** server i UI agregují délku po pražských dnech v celých milisekundách. Kontrola zachovává limit 1 800 000 ms i při více rezervacích a začátku mimo celou minutu. Přesně 30 minut projde, 1 ms navíc je odmítnuta. Minuty zůstávají veřejným formátem kontraktu policy.
+- **Notifikace po COMMIT:** Confirm/Cancel zachovají úspěšný výsledek s varováním i při selhání následného zápisu `SENT` nebo `FAILED`. Již uložený outbox požadavek zůstává zachován; při nedostupném zápisu může zůstat `PENDING`. Výsledek doručení je v takovém případě nejistý; automatické opakování se nepřidává.
+- **Rozhodný čas Create:** běžný HTTP požadavek předává pouze případný explicitní override. Služba znovu odečte čas po DB čteních, před rozhodnutím o vložení. Čekání přes hranici 15 minut vede k odmítnutí bez nového DRAFT. Řízený čas pro testy je zachován.
+
+**Provedení:** Codex na žádost týmu, 8. 12. 2026, Windows, Node.js `v22.14.0`, npm `10.9.2`, PostgreSQL `17.11`, čerstvá izolovaná databáze na loopback portu `55488`. Po čisté instalaci `npm ci --no-audit --no-fund` proběhlo `npm run check:c09 -- 55488` s návratovým kódem **0**: build, C08 (2 PASS), unit (13 PASS), architektura (4 PASS), UI/VM (5 PASS), původní baseline (30 PASS), regrese R-01–R-07 (7 PASS), celá sada rozhodného času C09 a nové `FINAL-01`–`FINAL-03` (3 PASS).
+
+**Oracle:** nové testy v [src/final-regression.test.ts](../src/final-regression.test.ts) kontrolují HTTP odpovědi a následně samostatně detail rezervace i outbox. U chyb notifikací je nahrazena pouze metoda následného zápisu stavu a případně sender; transakce změny rezervace a vložení outboxu probíhají ve skutečné PostgreSQL. Čekání Create je prokázáno přes `pg_stat_activity` a `pg_blocking_pids`, nikoli pouze odhadovaným zpožděním.
+
+**Rozhodnutí a omezení:** technické opravy jsou ověřeny pro přípravu C12. Uživatelský experiment C12 dosud neproběhl a finální ZIP nebyl sestaven ani ověřen; release zůstává `HOLD`. Při C12 zapsat commit z `git rev-parse HEAD`, skutečný průběh a API readback. Výsledky automatizovaných testů nenahrazují účastníka ani pozorování C12.

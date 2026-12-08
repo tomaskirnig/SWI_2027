@@ -353,6 +353,7 @@ jsou explicitně uvedeny v oddílu 4.2.
 - Každý skutečný přechod do `CONFIRMED` nebo `CANCELLED` vytvoří právě jeden požadavek na oznámení uživateli.
 - Idempotentní opakování operace bez změny stavu nevytvoří nové oznámení.
 - Selhání Notification Service nevrací úspěšnou změnu rezervace zpět. Systém vrátí nový stav spolu s rozlišitelným varováním a eviduje oznámení jako nedoručené pro pozdější opakování.
+- Pokud po COMMIT selže i zápis výsledku doručování do outboxu, operace přesto vrátí nový stav a varování. Požadavek zůstává uložený, případně ve stavu `PENDING`; skutečné doručení není potvrzené.
 - Pozdější úspěšné doručení nesmí vytvořit další změnu stavu rezervace. Interval opakování a maximální počet pokusů zůstávají provozní TBD pro další návrh.
 
 ### BR-07 — Aktivita křečka

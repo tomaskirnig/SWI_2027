@@ -292,6 +292,22 @@ runTest('T-DD-07: Invariant — Rezervaci ve stavu CANCELLED nelze potvrdit', ()
   }
 });
 
+runTest('T-DD-08: Denní limit respektuje přesně 30 min a odmítne 1 ms navíc', () => {
+  for (const offset of [2_000, 9, 59_999]) {
+    const start = new Date(Date.parse('2027-10-01T14:00:00Z') + offset);
+    const end = new Date(start.getTime() + 1_800_000);
+    assert.equal(calculateMinutesPerDay(start, end).get('2027-10-01'), 30);
+    const candidate: ConfirmationCandidate = { userId: 'u', hamsterId: 'ferda', start, end, status: 'DRAFT' };
+    const now = new Date('2027-10-01T10:00:00Z');
+    assert.equal(policy.evaluate(candidate, ferda, [], new Map(), now).ok, true);
+    const over = policy.evaluate({ ...candidate, end: new Date(end.getTime() + 1) }, ferda, [], new Map(), now);
+    assert.equal(over.ok, false);
+    if (!over.ok) assert.equal(over.code, 'DAILY_LIMIT_EXCEEDED');
+    const tenMinutes = { ...candidate, end: new Date(start.getTime() + 600_000) };
+    assert.equal(policy.evaluate(tenMinutes, ferda, [], new Map([['2027-10-01', 20.000000000000004]]), now).ok, true);
+  }
+});
+
 console.log('----------------------------------------');
 console.log(`PASS: ${passedCount}`);
 console.log(`FAIL: ${failedCount}`);

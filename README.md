@@ -80,10 +80,10 @@ Všechny klíčové příkazy jsou definovány v `package.json`:
 | `npm run spike` | **Engineering Spike (C01)** — rychlé ověření spojení s PostgreSQL a zápisu/čtení testovací rezervace. |
 | `npm run verify` | **Automatizované ověření C02** — spustí 30 scénářů baseline a 7 regresních scénářů nad oddělenou PostgreSQL. |
 | `npm test` | **Kompletní rychlá sada** — spustí postupně `test:unit`, `test:arch` a `test:ui` bez databáze. |
-| `npm run test:unit` | **Unit testy Detailed Designu (C05)** — 12 izolovaných unit testů v paměti ověřujících kontrakt `IConfirmationPolicy` (vč. hranic 15 min `D4`). |
+| `npm run test:unit` | **Unit testy Detailed Designu (C05)** — 13 izolovaných unit testů v paměti ověřujících kontrakt `IConfirmationPolicy` (vč. hranic 15 min `D4`). |
 | `npm run test:arch` | **Architektonické testy (C03)** — statické ověření oddělení vrstev (4 kontroly: API a doména bez DB, kontrakt repository, služba bez SQL). |
-| `npm run test:ui` | **UI logika denního limitu (`F2`)** — 4 VM testy nad `public/index.html` (`PENDING_APPROVAL`, `Europe/Prague`, půlnoc). |
-| `npm run check:c09 -- <PORT>` | **Kompletní verifikace C09** — spustí `verify-c08-f1.cjs`, build, `npm test`, `npm run verify` a `decision-deadline.test.ts` nad izolovanou DB. |
+| `npm run test:ui` | **UI logika denního limitu (`F2`)** — 5 VM testů nad `public/index.html` (`PENDING_APPROVAL`, `Europe/Prague`, půlnoc). |
+| `npm run check:c09 -- <PORT>` | **Kompletní verifikace C09** — spustí `verify-c08-f1.cjs`, build, `npm test`, `npm run verify` a `decision-deadline.test.ts` + `final-regression.test.ts` nad izolovanou DB. |
 
 Pro samostatný běh nových regresí použijte `npm run verify:regression`. Ověřovací sady mažou rezervace a outbox v nakonfigurované databázi; používejte pouze oddělenou testovací databázi.
 
