@@ -10,10 +10,10 @@
 | Fáze | Úkoly | Hotovo | Odhad času | Body / Dopad |
 |---|---:|---:|---:|---|
 | Fáze 1: Mezery C05–C11 a kód (PŘED C12) | 7 | `6 / 7` | ~60–135 min | CP1 (20 b) + CP2 (14 b) |
-| Fáze 2: C12 Provedení validace (POVINNÉ, BLOCKER) | 5 | `1 / 5` | ~60–90 min | CP2 (5 b) |
-| Fáze 3: `SUBMISSION.md` v kořeni | 6 | `3 / 6` | ~60–90 min | Navigace + náhrada obhajoby (45 b) |
+| Fáze 2: C12 Provedení validace (provedeno s nálezy) | 5 | `5 / 5` | ~60–90 min | CP2 (5 b) |
+| Fáze 3: `SUBMISSION.md` v kořeni | 6 | `4 / 6` | ~60–90 min | Navigace + náhrada obhajoby (45 b) |
 | Fáze 4: Odkazy, verifikace, tag, ZIP, LMS | 6 | `1 / 6` | ~35–50 min | CP2 Release (3 b) + odevzdání |
-| **Celkem** | **24** | **`11 / 24`** | **~3,5–6 h** | **45 b** |
+| **Celkem** | **24** | **`16 / 24`** | **~3,5–6 h** | **45 b** |
 
 ---
 
@@ -47,26 +47,26 @@
 
 ---
 
-## Fáze 2 — C12 Provedení validace (POVINNÉ, BLOCKER)
+## Fáze 2 — C12 Provedení validace (provedeno a vyhodnoceno)
 
 > Plány A–D v [docs/evidence-and-evolution.md](docs/evidence-and-evolution.md#c11--plán-validace-křečkomatu); postup podle [C12_Validation_Execution_CZ_EN.md](zadani/SWI_Final_Submission_Students/C12_Validation_Execution_CZ_EN.md).
-> **Připravený postup pro poslední krok (Metoda A s `P1`, příprava A2, karta, API readback a šablona záznamu):** [P1_chekc.md](P1_chekc.md).
+> **Výsledky sezení 8. 12. 2026:** [C12 v evidenci](docs/evidence-and-evolution.md#c12--provedení-a-vyhodnocení-validace), [poznámky](docs/c12-observation-notes.txt), [API readback](docs/c12-api-readback.json). A1 NESPLNĚNO (20 min v UI chybí), A2 SPLNĚNO; pomoc i odchylky měření jsou zaznamenány. Pracovní návod zůstává v [P1_chekc.md](P1_chekc.md).
 
 - [x] **T2.1** Vybrat metodu z C11 (A–D) a zdůvodnit výběr *(~5 min, owner: `[ ]`)*
-  - Vybrána **Metoda A (Pozorované úlohy)**, varianta A (UI ponecháno v aktuálním stavu, aby se reálně ověřilo i chování u 20min délky) — stačí 1 anonymní účastník `P1` mimo tým a pokrývá `Confirm Reservation` + `Cancel Reservation`.
+  - Vybrána **Metoda A (Pozorované úlohy)**, varianta A (UI ponecháno v aktuálním stavu, aby se reálně ověřilo i chování u 20min délky) — 1 anonymní účastník `P1` mimo tým. Zamýšlený průchod Confirm byl v A1 blokován před potvrzením; A2 Cancel byla dokončena.
   - **DoD:** Zapsaný výběr metody v [P1_chekc.md](P1_chekc.md).
-- [ ] **T2.2** Domluvit účastníka mimo tým (anonymně `P1`) *(~10 min, owner: `[ ]`)*
+- [x] **T2.2** Domluvit účastníka mimo tým (anonymně `P1`) *(~10 min, owner: `[ ]`)*
   - Min. 1 člověk mimo Křečkomat bez znalosti aplikace (výměna mezi týmy nebo jiný student), se souhlasem, označit jako `proxy`, bez osobních údajů.
-  - **DoD:** Domluvený termín a anonymní kód `P1`.
-- [ ] **T2.3** Připravit čistou testovací DB a prostředí *(~15 min, owner: `[ ]`)*
+  - **Hotovo:** 8. 12. 2026, anonymní P1 — programátor mimo tým, první kontakt s aplikací, souhlas potvrdil moderátor.
+- [x] **T2.3** Připravit čistou testovací DB a prostředí *(~15 min, owner: `[ ]`)*
   - Čerstvá izolovaná PostgreSQL; v PowerShell 5.1 spustit postupně (bez `&&`): `npm ci`, `npm run build`, `npm start`. Časová zóna `Europe/Prague`, přepsat `T+2`/`T+3` na reálná data, u A2 předem vytvořit a potvrdit rezervaci Jany a zapsat ID + testovaný commit hash po `T1.1`.
-  - **DoD:** Běžící aplikace + ověřený výchozí stav.
-- [ ] **T2.4** Provést validaci a nezávislý readback *(~20–30 min, owner: `[ ]`)*
+  - **Hotovo:** nový klastr a DB `swi_c12` na portu 55490, commit `3040b03`, build a start; fixture A2 ID 1 předem potvrzena přes API a zkontrolována v UI.
+- [x] **T2.4** Provést validaci a nezávislý readback *(~20–30 min, owner: `[ ]`)*
   - Dát účastníkovi pouze kartu pro účastníka (bez skrytého postupu), zapsat kroky, chyby, pomoc, čas, přesvědčení uživatele; po úloze nezávisle ověřit stav přes `GET /api/reservations/:id` a `GET /api/reservations/availability`.
-  - **DoD:** Syrový protokol + API/DB readback (neúspěšné/blokované kroky přiznat).
-- [ ] **T2.5** Zapsat výsledky C12 do `docs/evidence-and-evolution.md` *(~20 min, owner: `[ ]`)*
+  - **Hotovo:** původní poznámky a pět GET odpovědí v `docs/`; A1 bez nového záznamu, A2 ID 1 `CANCELLED` a termín dostupný. A1 skončila v 5:55 s pomocí; A2 asi 2:16 odvozeno z průběžného měření.
+- [x] **T2.5** Zapsat výsledky C12 do `docs/evidence-and-evolution.md` *(~20 min, owner: `[ ]`)*
   - Přidat sekci `## C12 — Provedení a vyhodnocení validace` se 6 povinnými položkami (`Metoda a otázka`, `Provedení`: datum/commit/P1/role, `Výsledky`: očekávání vs. reálný stav + pomoc, `Zjištění`, `Rozhodnutí`, `Omezení`); nahradit `NOT RUN` u provedené metody.
-  - **DoD:** Zapsáno v `docs/evidence-and-evolution.md`, bez osobních údajů.
+  - **Hotovo:** šest povinných oblastí zapsáno v sekci C12, bez osobní identifikace; neúspěch A1 a odchylky od protokolu zachovány.
 
 ---
 
@@ -81,11 +81,11 @@
 - [x] **T3.3** Vyplnit Sekci 2 — Stav produktu *(~10 min, owner: `[ ]`)*
   - Vyplněno pro Create, Check Availability, Confirm, Cancel, Approval (`OP-05`), Expiration (`OP-06`), `BR-01..BR-07` i Notifikace (`BR-06`).
 - [x] **T3.4** Vyplnit Sekci 3 — Deklarovaná dokončená funkcionalita (`Confirm Reservation` / `OP-03`) *(~25 min, owner: `[ ]`)*
-  - Vyplněna 9řádková trasovatelnost od C02 přes `ADR-01` a C05 DD ke kódu, testům a omezením (C12 poznámka bude aktualizována po `T2.5`).
-- [ ] **T3.5** Vyplnit Sekci 4 — Index výstupů C01–C12 *(~15 min, owner: `[ ]`)*
-  - Vyplněno C01–C11; řádek C12 čeká na doplnění po provedení validace (`T2.5`).
+  - Vyplněna 9řádková trasovatelnost od C02 přes `ADR-01` a C05 DD ke kódu, testům a omezením (C12 doplněno; dokončený rozsah vymezen na serverové API Confirm, UI 20 min zůstává omezením).
+- [x] **T3.5** Vyplnit Sekci 4 — Index výstupů C01–C12 *(~15 min, owner: `[ ]`)*
+  - Vyplněno C01–C12; C12 odkazuje na sezení P1, původní poznámky, readback i skutečné výsledky A1/A2.
 - [ ] **T3.6** Vyplnit Sekci 5 — Závěrečné technické zhodnocení (nahrazuje ústní obhajobu) *(~20 min, owner: `[ ]`)*
-  - Draft všech 4 bodů napsán; finální release rozhodnutí a C12 argumentace se doplní po `T2.5` a `T4.2`.
+  - C12 argumentace a známé UI omezení doplněny. Rozhodnutí zůstává HOLD do identifikace a kontroly ZIPu; finální rozhodnutí a verzi doplnit při T4.2/T4.5.
 
 ---
 
@@ -125,6 +125,7 @@
 | C09 — Oprava CR-08, regrese, CI, clean checkout | `DONE` | [src/decision-deadline.test.ts](src/decision-deadline.test.ts), [scripts/check-c09.cjs](scripts/check-c09.cjs), [.github/workflows/c09.yml](.github/workflows/c09.yml), [docs/verification-c09.txt](docs/verification-c09.txt), [docs/evidence-and-evolution.md](docs/evidence-and-evolution.md#c09--integrace-a-kandidát-na-vydání) |
 | C10 — 4 provozní situace, logy a obnova DB | `DONE` | [docs/evidence-and-evolution.md](docs/evidence-and-evolution.md#c10-provozní-situace-a-logy), [src/app.ts](src/app.ts) |
 | C11 — Plány validace A–D | `DONE` | [docs/evidence-and-evolution.md](docs/evidence-and-evolution.md#c11--plán-validace-křečkomatu) (karty a formulář doplněny) |
+| C12 — Provedení a vyhodnocení validace | `DONE` | [C12](docs/evidence-and-evolution.md#c12--provedení-a-vyhodnocení-validace), P1, 8. 12. 2026, commit `3040b03`; A1 NESPLNĚNO, A2 SPLNĚNO, readback doložen. |
 
 ---
 

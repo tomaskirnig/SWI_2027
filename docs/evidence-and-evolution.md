@@ -556,8 +556,8 @@ Pro diagnostiku mají hodnotu technické chyby a start služby. Z logu výpadku 
 
 | Úloha | Účastník | Čas (s) | Kroky a zaváhání | Chyby / pomoc | Výrok účastníka | ID + API readback | Shoda / rozpor |
 |---|---|---|---|---|---|---|---|
-| A1 | `P1` | `NOT RUN` | `NOT RUN` | `NOT RUN` | `NOT RUN` | `NOT RUN` | `NOT RUN` |
-| A2 | `P1` | `NOT RUN` | `NOT RUN` | `NOT RUN` | `NOT RUN` | `NOT RUN` | `NOT RUN` |
+| A1 | `P1` | Konec v průběžném čase 355 s (5:55); překročen plánovaný limit 300 s. | Hledání profilu, překlik Adam/Jana, výběr křečka a oprava data; hledání 20min délky. | Pomoc s umístěním přepínače profilu; opakování cíle. UI nabízí pouze 15/30 min. | Podle moderátora uznal, že úkol nesplnil, protože jej rozhraní neumožňuje. | V seznamu Jany není A1; termín zůstal dostupný. [Readback](c12-api-readback.json). | Kritérium **NESPLNĚNO**; výrok odpovídá uloženému stavu. [C12](#c12--provedení-a-vyhodnocení-validace). |
+| A2 | `P1` | Přibližně 136 s (2:16), odvozeno: 7:51 − 5:55 = 1:56 hledání a dalších asi 20 s storno. | Hledal rezervace nahoře, sjel dolů, našel termín, přečetl dialog a potvrdil storno. | V A2 není zaznamenaná další pomoc s postupem; znalost profilu navazovala na pomoc v A1. | Uvedl, že termín je stornovaný a může si jej rezervovat někdo další. | ID `1` je `CANCELLED`, původní termín má `available: true`. [Readback](c12-api-readback.json). | Věcné kritérium **SPLNĚNO**; čas A2 je odhad z průběžného měření. [C12](#c12--provedení-a-vyhodnocení-validace). |
 
 **Interpretace a limit** Samostatné dokončení vyžaduje splnění kritéria bez nápovědy ke konkrétnímu kroku. Pokud účastník odejde s návrhem `DRAFT` a myslí si, že je rezervováno, zapíše se rozpor. Metoda ukáže, kde tento účastník zaváhal. Příčinu lze následně zkoumat otázkou, ze samotné akce ji nelze určit.
 
@@ -628,4 +628,56 @@ Pracovní verze vychází z `4add14a7cde05e6735962dc3bafcc63515b33e61`. Opravy, 
 
 **Oracle:** nové testy v [src/final-regression.test.ts](../src/final-regression.test.ts) kontrolují HTTP odpovědi a následně samostatně detail rezervace i outbox. U chyb notifikací je nahrazena pouze metoda následného zápisu stavu a případně sender; transakce změny rezervace a vložení outboxu probíhají ve skutečné PostgreSQL. Čekání Create je prokázáno přes `pg_stat_activity` a `pg_blocking_pids`, nikoli pouze odhadovaným zpožděním.
 
-**Rozhodnutí a omezení:** technické opravy jsou ověřeny pro přípravu C12. Uživatelský experiment C12 dosud neproběhl a finální ZIP nebyl sestaven ani ověřen; release zůstává `HOLD`. Při C12 zapsat commit z `git rev-parse HEAD`, skutečný průběh a API readback. Výsledky automatizovaných testů nenahrazují účastníka ani pozorování C12.
+**Rozhodnutí a omezení v okamžiku technického běhu:** technické opravy byly ověřeny pro přípravu C12. Uživatelský experiment tehdy ještě neproběhl a finální ZIP nebyl sestaven ani ověřen; release zůstal `HOLD`. Následující sekce zachycuje pozdější skutečné sezení P1. Při C12 zapsat commit z `git rev-parse HEAD`, skutečný průběh a API readback. Výsledky automatizovaných testů nenahrazují účastníka ani pozorování C12.
+
+
+## C12 — Provedení a vyhodnocení validace
+
+### 1. Metoda a otázka
+
+Vybrána **metoda A — pozorované uživatelské úlohy**, podle [připraveného protokolu C11](#a--pozorované-uživatelské-úlohy). Otázka: dokáže první návštěvník zajistit přesně požadovanou návštěvu Ferdy a zrušit jiný, předem připravený termín tak, aby správně rozpoznal výsledek? Metoda umožňuje porovnat konkrétní kroky a přesvědčení účastníka s uloženými rezervacemi. Zahrnuje zamýšlený průchod Create/Confirm (A1) a Cancel (A2).
+
+Před sezením byla zvolena varianta s nezměněným UI a původním 20minutovým cílem. Tým předem věděl, že formulář nabízí pouze 15 a 30 minut; účastník toto omezení předem nedostal. Příprava A2 přes API byla stanovena v pracovním návodu před sezením, protože UI dvacetiminutovou fixture nevytvoří; karta úkolů zůstala zachována. Cílem nebylo zaručit úspěch úlohy. Samotné potvrzení rezervace se v A1 kvůli formuláři nedosáhlo, proto C12 není důkaz úspěšného uživatelského průchodu Confirm.
+
+### 2. Provedení
+
+- **Datum:** 8. 12. 2026, `Europe/Prague`.
+- **Testovaný commit:** `3040b03ada51104a069c9216fec5cb2dd53e8778`. Přípravu dokládal výpis `git rev-parse HEAD`; aplikace běžela po `npm run build` pomocí `npm start`.
+- **Účastník:** anonymní **P1**, dospělý programátor mimo tým, první kontakt s aplikací. Převzal roli studenta, jde o **proxy cílového uživatele**. Moderátor v následném upřesnění potvrdil souhlas s účastí i předchozí neznalost aplikace. Osobní identifikace se neukládá.
+- **Moderování a zdroje:** člen týmu předával zadání a pořizoval poznámky. Codex nebyl přímým pozorovatelem sezení; tento zápis vychází z [původních moderátorských poznámek](c12-observation-notes.txt), následného upřesnění časů a nezávislého API readbacku. Poznámky nejsou úplný doslovný přepis sezení.
+- **Prostředí:** Windows, PowerShell 5.1, Node.js `v22.14.0`, PostgreSQL `17.11`. Nový lokální klastr a čistá databáze `swi_c12` na `127.0.0.1:55490`, web `http://localhost:3000`, profil `student_jana`. Nešlo o databázi z automatizovaných regresí.
+- **Výchozí stav:** A1 — Ferda, **10. 12. 2026, 14:00–14:20 CET** (`13:00–13:20Z`), bez rezervace. A2 — předem přes API vytvořená a potvrzená rezervace Jany, **ID 1**, Ferda, **11. 12. 2026, 15:00–15:20 CET** (`14:00–14:20Z`). Moderátor doložil `CONFIRMED` v terminálu a následně ve webu; předchozí snímek JSON odpovědi se samostatně neukládal.
+- **Podklady P1:** profil Jana, cíl návštěvy a cíl uvolnění připraveného termínu, běžné webové rozhraní a otázka po výsledku každé úlohy. Interní postup a očekávaný databázový stav nebyly součástí karty účastníka. V A1 však došlo k následné pomoci s přepínačem profilu.
+
+**Časová osa a odchylky:** všechny časy v poznámkách jsou průběžné od začátku celého sezení. A1 skončila v `5:55` (355 s); rezervaci pro A2 účastník našel v `7:51` (471 s), vlastní storno podle následného upřesnění trvalo dalších **přibližně 20 s**, tedy orientačně do `8:11`. Závěrečné otázky skončily v `10:58` (658 s). Na výslovné následné upřesnění moderátora počítáme A2 od konce A1: `7:51 − 5:55 = 1:56` na hledání a dalších přibližně 20 s na storno, celkem **asi 2:16 (136 s)**. Jde o odvozený odhad, nikoli samostatně spuštěné stopky; předání druhé instrukce nebylo měřeno odděleně. `7:51` není délka A2 ani okamžik dokončení storna.
+
+Plánovaný limit byl 5 minut na úlohu. A1 pokračovala do 5:55, tedy o 55 s déle. Jde o **odchylku při provedení**, nikoli o předem schválenou změnu protokolu. A2 se podle odvozeného odhadu vešla do 5 minut; přesné samostatné měření chybí. Po přibližně 30 s hledání profilu moderátor sdělil jeho umístění; přesná formulace této nápovědy není zaznamenána. Při dotazu na délku návštěvy zopakoval cíl: „Zadání je návštěva od 14:00 do 14:20. Pracuj s běžným rozhraním a řekni mi, jestli se ti podařilo úkol splnit.“ Pomoc ani odchylky se nezamlčují.
+
+### 3. Výsledky — očekávání, pozorování a skutečný stav
+
+| Úloha | Předem stanovený výsledek | Skutečný průběh a přesvědčení P1 | Nezávisle ověřený stav | Závěr |
+|---|---|---|---|---|
+| **A1** | Pro Janu vznikne `CONFIRMED` u Ferdy na 10. 12. 14:00–14:20; účastník rozpozná úspěch. | Hledal profil asi 30 s, po pomoci se překlikl na Adama a opravil na Janu. Prozkoumal Archimeda a zvolil Ferdu. Opravil omyl v dnešním datu a použil Pozítří. Hledal 20 minut nejprve v minutách začátku, poté v délce návštěvy. Narazil na nabídku 15/30 minut a požádal o radu. Po opakování cíle uznal, že úkol nedokázal splnit, protože jej stránka neumožňuje. Konec v průběžném čase 5:55. | Seznam Jany obsahuje pouze původní ID 1 z A2; pro A1 nevznikl ani DRAFT. Dostupnost A1 je `true`. | **NESPLNĚNO — blokace rozhraním.** A1 nebyla samostatným úspěchem; došlo i k pomoci s profilem. Přesvědčení P1 o neúspěchu odpovídá uloženému stavu. |
+| **A2** | Původní ID 1 je `CANCELLED`, termín se uvolní a P1 správně pozná výsledek. | Hledal své rezervace nejprve nahoře, pak sjel dolů a našel je v průběžném čase 7:51. Zvolil Zrušit termín, přečetl dialog a potvrdil Ano, zrušit (dalších přibližně 20 s). Úspěch odvozoval od textu „Termín byl stornován a uvolněn“ a vysvětlil, že se termín zrušil a může si jej rezervovat někdo další. V A2 není zaznamenaná další konkrétní nápověda; znalost profilu navazovala na pomoc v A1. | Detail ID 1 vrací `CANCELLED` pro Janu, Ferdu a původní interval; dostupnost původního termínu je `true`. | **SPLNĚNO věcně**, přesvědčení P1 a uložený stav jsou ve shodě. Odvozený čas A2 je přibližně 2:16, nikoli přesně samostatně měřená délka. |
+
+**Závěrečné odpovědi podle poznámek moderátora:** P1 uvedl, že mu bylo nejasné hlavně umístění prvků, protože aplikaci vidí poprvé. Nemožnost nastavit požadovanou délku jej vedla k pochybnosti, zda sám někde chybně neklikl. Jde o výpověď tohoto účastníka, nikoli o měřenou četnost problému v populaci.
+
+**Nezávislý readback:** po předání poznámek proběhlo pouze pět GET dotazů, bez změn aplikačních dat. [Úplné JSON odpovědi s časem zachycení v UTC a testovaným commitem](c12-api-readback.json) obsahují stav API, seznam Jany, detail ID 1 a dostupnost obou intervalů. Původní ID se nezměnilo a A1 není v seznamu. Readback zachycuje stav po sezení; neurčuje přesný čas uživatelského kliknutí ani historii všech mezikroků.
+
+### 4. Zjištění
+
+- **C12-01 — nepodporovaná délka ve formuláři:** API umí 20minutové intervaly (takto vznikla i fixture A2), běžné UI však dovoluje jen 15/30 minut. P1 nedokázal splnit připravený cíl A1 a omezení nejprve považoval za vlastní chybu. Technické testy Confirm samy nedokládají dokončení této uživatelské cesty přes formulář.
+- **C12-02 — dohledatelnost ovládání:** přepínač profilu vyžadoval pomoc a nalezení vlastních rezervací vyžadovalo hledání a posun stránky dolů. Pro tento první kontakt šlo o překážku orientace; ze sezení nelze určit její četnost ani nejlepší úpravu rozložení.
+- **C12-03 — rozpoznání storna:** po nalezení rezervace P1 dokončil storno a správně popsal uvolnění termínu. Výsledek potvrzuje i API, nikoli pouze text v UI.
+
+### 5. Rozhodnutí
+
+- **Ponechat** fungující Cancel, potvrzovací dialog a informaci o stornu; A2 je pro danou verzi a tohoto P1 podložena pozorováním i readbackem.
+- **Přiznat omezení UI v odevzdání:** dvacetiminutovou návštěvu nelze v běžném formuláři vytvořit. Deklarovaná dokončená funkcionalita Confirm se vztahuje na serverovou operaci API a její automatizované důkazy; C12 neprokazuje úspěšné vytvoření/potvrzení dvacetiminutové rezervace přes UI.
+- **Navržené následné změny:** rozšířit nabídku délky o 20 minut (nebo výběr délky sladit s podporovanými intervaly) a ověřit s novým účastníkem; zpřehlednit přístup k profilu a vlastním rezervacím. V tomto dokumentačním kroku se kód aplikace nemění a tyto změny nejsou označeny jako implementované ani validované.
+- **C12 je provedeno a vyhodnoceno s uvedenými odchylkami**, A1 zůstává neúspěchem. Metody B–D zůstávají připravené a `NOT RUN`; následné otázky po úlohách se nevydávají za provedení metody B.
+- **Release:** `HOLD` do identifikace finálního balíčku a ověření ZIPu. Po těchto kontrolách lze rozhodnout o akademickém `CONDITIONAL` vydání s výslovným omezením UI a dalšími známými mezerami; tento zápis sám neprohlašuje balíček za READY.
+
+### 6. Omezení
+
+Jediný dospělý programátor v proxy roli nenahrazuje reprezentativní vzorek studentů. Pomoc s profilem ovlivnila samostatnost A1 a seznámení s aplikací před A2. Neplánované překročení limitu A1 a průběžné měření s pouze odvozeným odhadem A2 omezují přesnost časových závěrů. Poznámky jsou moderátorský záznam s následným upřesněním; nahrávka ani úplný protokol všech kliknutí nejsou k dispozici. Výrok o nedokončení A1 nenahrazuje test Confirm, ke kterému se P1 přes UI nedostal. Sezení neověřuje schvalování, expirace, notifikace, další uživatele ani dlouhodobý provoz. Kód případně změněný po commitu `3040b03` by vyžadoval samostatné vymezení nově neověřeného chování.

@@ -1,0 +1,71 @@
+{
+  "purpose": "Independent read-only persisted-state readback after C12 P1 session",
+  "tested_commit": "3040b03ada51104a069c9216fec5cb2dd53e8778",
+  "base_url": "http://127.0.0.1:3000",
+  "responses": [
+    {
+      "method": "GET",
+      "path": "/api",
+      "captured_at_utc": "2026-12-08T14:04:55.557Z",
+      "http_status": 200,
+      "body": {
+        "status": "ok",
+        "system": "Křečkomat API",
+        "baseline": "v0.2",
+        "hamsters": "/api/hamsters",
+        "reservations": "/api/reservations",
+        "availability": "/api/reservations/availability"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/reservations?user_id=student_jana",
+      "captured_at_utc": "2026-12-08T14:04:55.561Z",
+      "http_status": 200,
+      "body": [
+        {
+          "id": 1,
+          "user_id": "student_jana",
+          "hamster_id": "ferda",
+          "start_time": "2026-12-11T14:00:00.000Z",
+          "end_time": "2026-12-11T14:20:00.000Z",
+          "status": "CANCELLED",
+          "created_at": "2026-12-08T13:49:19.449Z"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/reservations/1",
+      "captured_at_utc": "2026-12-08T14:04:55.562Z",
+      "http_status": 200,
+      "body": {
+        "id": 1,
+        "user_id": "student_jana",
+        "hamster_id": "ferda",
+        "start_time": "2026-12-11T14:00:00.000Z",
+        "end_time": "2026-12-11T14:20:00.000Z",
+        "status": "CANCELLED",
+        "created_at": "2026-12-08T13:49:19.449Z"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/reservations/availability?hamster_id=ferda&start_time=2026-12-10T13%3A00%3A00.000Z&end_time=2026-12-10T13%3A20%3A00.000Z",
+      "captured_at_utc": "2026-12-08T14:04:55.565Z",
+      "http_status": 200,
+      "body": {
+        "available": true
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/reservations/availability?hamster_id=ferda&start_time=2026-12-11T14%3A00%3A00.000Z&end_time=2026-12-11T14%3A20%3A00.000Z",
+      "captured_at_utc": "2026-12-08T14:04:55.567Z",
+      "http_status": 200,
+      "body": {
+        "available": true
+      }
+    }
+  ]
+}
